@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>vladdev — collected works</title>
-  <meta name="description" content="vladdev — solo game developer. Collected works 2018–2025, across UEFN, Unity, Godot, Roblox, and PyGame.">
+  <meta name="description" content="vladdev — solo game developer. Nine shipped games, monetized through the Fortnite Developer Program. UEFN, Unity, Godot, PyGame.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23FF3F00'/><text x='50%25' y='60%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-style='italic' fill='%23F2EFE6'>v</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <script>
     (function () {
       var t = localStorage.getItem('theme');
@@ -20,39 +20,55 @@
 </head>
 <body>
 
-<!-- ── Top bar ───────────────────────────────────────────────── -->
+<!-- ── Top bar — external links promoted out of the footer ──── -->
 <header class="topbar">
   <a class="topbar-brand" href="#top">vladdev</a>
   <nav class="topbar-nav" aria-label="Main navigation">
     <a href="#index">index</a>
     <a href="#about">about</a>
     <a href="#colophon">colophon</a>
-    <a href="#contact">contact</a>
+  </nav>
+  <nav class="topbar-ext" aria-label="External profiles">
+    <a href="https://github.com/vlad94568" target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a>
+    <a href="https://vlad94568.itch.io/" target="_blank" rel="noopener">itch.io <span aria-hidden="true">↗</span></a>
+    <a class="topbar-ext--accent" href="https://www.fortnite.com/@vladdev" target="_blank" rel="noopener">fortnite <span aria-hidden="true">↗</span></a>
   </nav>
   <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">NIGHT</button>
 </header>
 
 <main id="top">
 
-  <!-- ── Masthead ────────────────────────────────────────────── -->
+  <!-- ── Masthead — proof numbers live here, statically ──────── -->
   <section class="masthead">
     <div class="masthead-meta">
-      <span>CATALOG — COLLECTED WORKS</span>
+      <span>SOLO GAME DEVELOPER — COLLECTED WORKS</span>
       <span>2018 — 2025</span>
     </div>
-    <h1 class="masthead-title">vladdev<span class="masthead-period">.</span></h1>
-    <div class="masthead-sub">
-      <p class="masthead-line">solo game developer<em> — nine games, five engines.</em></p>
-      <span class="masthead-no" aria-hidden="true">N°9</span>
+    <h1 class="masthead-title">Nine shipped games.<br><em class="masthead-accent">Monetized</em> on Fortnite.</h1>
+    <p class="masthead-lede">
+      I build and ship games solo — from PyGame arcade titles to competitive
+      Fortnite islands earning through the <strong>Fortnite Developer Program</strong>.
+      UEFN &amp; Verse, Unity, Godot, PyGame.
+    </p>
+    <div class="masthead-stats">
+      <div class="mstat"><span class="mstat-num">300K+</span><span class="mstat-label">MINUTES PLAYED</span></div>
+      <div class="mstat"><span class="mstat-num">280</span><span class="mstat-label">PEAK CONCURRENT PLAYERS</span></div>
+      <div class="mstat"><span class="mstat-num mstat-num--accent">5</span><span class="mstat-label">FORTNITE ISLANDS LIVE</span></div>
     </div>
   </section>
 
-  <!-- ── Ticker ──────────────────────────────────────────────── -->
+  <!-- ── Ticker — texture only; every stat also lives statically above ── -->
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track" id="ticker-track">
-      <span class="ticker-content">9 GAMES SHIPPED&ensp;●&ensp;5 ENGINES&ensp;●&ensp;300K+ MINUTES PLAYED&ensp;●&ensp;280 PEAK CONCURRENT PLAYERS&ensp;●&ensp;BUILDING SINCE 2018&ensp;●&ensp;</span>
+      <span class="ticker-content">UEFN · VERSE&ensp;●&ensp;UNITY · C#&ensp;●&ensp;GODOT&ensp;●&ensp;PYGAME&ensp;●&ensp;FORTNITE DEVELOPER PROGRAM&ensp;●&ensp;SELF-TAUGHT SINCE 2018&ensp;●&ensp;OCULUS SDK · VR&ensp;●&ensp;</span>
     </div>
   </div>
+
+  <!-- ── Featured — the two flagship islands, imagery + codes up front ── -->
+  <section class="featured" id="featured">
+    <div class="featured-label">SELECTED — LIVE ON FORTNITE</div>
+    <div class="featured-grid" id="featured-grid"></div>
+  </section>
 
   <!-- ── Catalog index ───────────────────────────────────────── -->
   <section class="catalog" id="index">
@@ -67,7 +83,7 @@
       </div>
     </div>
     <div class="catalog-cols" aria-hidden="true">
-      <span>N°</span><span>WORK</span><span>ENGINE</span><span>GENRE</span><span>YEAR</span><span></span>
+      <span>N°</span><span></span><span>WORK</span><span>GENRE</span><span>ENGINE</span><span>TRACTION</span><span>PLAY</span><span></span>
     </div>
     <div class="entries" id="entries"></div>
   </section>

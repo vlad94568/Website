@@ -16,11 +16,15 @@
      engine      — "uefn" | "unity" | "godot" | "pygame"
                    (drives the grid filter + engine tag)
      genre       — short all-caps genre label, e.g. "SHOOTER"
-     featured    — true → card spans 2 columns in the mosaic grid
+     featured    — true → shown as a large card in the Selected section
+     islandCode  — (UEFN only) the Fortnite island code, e.g.
+                   "5054-0270-5869" — shown as the row's play link and
+                   as a copyable button on featured cards
      tags        — array of tech badges shown in the modal,
                    e.g. ["UEFN", "Verse"]
      metrics     — (optional) array of stat blocks shown in the modal,
                    e.g. [{ value: "280", label: "Peak Concurrent" }]
+                   The first 1–2 also render inline on the catalog row.
      blurb       — 1-2 sentence description revealed on card hover
      description — full text shown in the modal; supports markdown:
                      - Lines starting with "- " become bullet points
@@ -63,7 +67,7 @@ Play the original on [itch.io](https://vlad94568.itch.io/bricks)!`,
     link:        "https://vlad94568.itch.io/bricks-web"
   },
   {
-    title:       "Zombie Game",
+    title:       "Zombie Shooter",
     year:        2020,
     dateRange:   "Aug 2020 – Dec 2020",
     status:      "Released",
@@ -138,10 +142,10 @@ Play the original on [itch.io](https://vlad94568.itch.io/bricks)!`,
     engine:      "uefn",
     genre:       "COMPETITIVE",
     featured:    false,
+    islandCode:  "1843-3269-2782",
     tags:        ["UEFN", "Verse"],
     metrics:     [
-      { value: "39.4K", label: "Minutes Played"  },
-      { value: "42",    label: "Peak Concurrent" }
+      { value: "39.4K", label: "Minutes Played" }
     ],
     blurb:       "A competitive Fortnite map blending Boxfight and Zonewars with Battle Royale weapons and 100,000+ randomized loadouts.",
     description: `A competitive Fortnite map blending Boxfight and Zonewars gameplay with Battle Royale weapons and randomized loadouts.
@@ -162,6 +166,7 @@ Play the original on [itch.io](https://vlad94568.itch.io/bricks)!`,
     engine:      "uefn",
     genre:       "COMPETITIVE",
     featured:    true,
+    islandCode:  "5054-0270-5869",
     tags:        ["UEFN", "Verse"],
     metrics:     [
       { value: "121.9K", label: "Minutes Played"  },
@@ -187,6 +192,7 @@ Play the original on [itch.io](https://vlad94568.itch.io/bricks)!`,
     engine:      "uefn",
     genre:       "PLATFORMER",
     featured:    false,
+    islandCode:  "2877-1961-2474",
     tags:        ["UEFN", "Verse"],
     metrics:     [
       { value: "9.1K", label: "Minutes Played"  },
@@ -210,6 +216,7 @@ Play the original on [itch.io](https://vlad94568.itch.io/bricks)!`,
     engine:      "uefn",
     genre:       "PARTY",
     featured:    true,
+    islandCode:  "8421-8116-8269",
     tags:        ["UEFN", "Verse"],
     metrics:     [
       { value: "280",  label: "Peak Concurrent" },
@@ -233,6 +240,7 @@ Play the original on [itch.io](https://vlad94568.itch.io/bricks)!`,
     engine:      "uefn",
     genre:       "MINIGAMES",
     featured:    false,
+    islandCode:  "6087-9071-4436",
     tags:        ["UEFN", "Verse"],
     metrics:     [
       { value: "108",   label: "Peak Concurrent" },

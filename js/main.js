@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════════════════
    vladdev — Collected Works
-   catalog accordion · engine filter · thumbnail peek · ticker
+   featured cards · catalog accordion · engine filter · ticker
    ════════════════════════════════════════════════════════════════ */
 
 (function () {
@@ -65,6 +65,74 @@
     return 'Play the game ↗';
   }
 
+  /* Inline metric string for rows/cards: "280 CCU · 121K MIN" */
+  function inlineMetric(game) {
+    if (game.status === 'Prototype') return 'PROTOTYPE';
+    if (!game.metrics || !game.metrics.length) return '';
+    return game.metrics.slice(0, 2).map(m => {
+      const label = /concurrent/i.test(m.label) ? 'CCU'
+                  : /minutes/i.test(m.label) ? 'MIN'
+                  : m.label.toUpperCase();
+      return `${m.value} ${label}`;
+    }).join(' · ');
+  }
+
+  /* Direct row link: island code for UEFN, store/repo elsewhere */
+  function rowLinkLabel(game) {
+    if (game.islandCode) return `${game.islandCode} ↗`;
+    if (game.status === 'Prototype') return 'VIEW REPO ↗';
+    if (/itch\.io/.test(game.link)) return 'PLAY ON ITCH ↗';
+    return 'PLAY ↗';
+  }
+
+  /* ── Copy island code (featured cards) ────────────────────── */
+  function bindCopy(btn, code) {
+    btn.addEventListener('click', () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      const orig = btn.textContent;
+      btn.textContent = 'COPIED ✓';
+      btn.disabled = true;
+      setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 1200);
+    });
+  }
+
+  /* ── Featured cards — the flagship islands ────────────────── */
+  (function featured() {
+    const grid = document.getElementById('featured-grid');
+    if (!grid) return;
+
+    const picks = GAMES.filter(g => g.featured).sort((a, b) => b.year - a.year);
+
+    picks.forEach(game => {
+      const card = document.createElement('article');
+      card.className = 'fcard';
+
+      const meta = `${game.year} · ${escapeHtml(game.genre)} · ${ENGINE_LABEL[game.engine] || game.engine.toUpperCase()}`;
+
+      card.innerHTML =
+        `<div class="fcard-media"><img src="${game.thumbnail}" alt="${escapeHtml(game.title)} cover" loading="lazy"></div>` +
+        `<div class="fcard-body">` +
+        `<div class="fcard-head">` +
+        `<span class="fcard-title">${escapeHtml(game.title)}</span>` +
+        `<span class="fcard-meta">${meta}</span>` +
+        `</div>` +
+        `<div class="fcard-metric">${escapeHtml(inlineMetric(game))}</div>` +
+        `<p class="fcard-blurb">${escapeHtml(game.blurb || '')}</p>` +
+        `<div class="fcard-actions">` +
+        (game.islandCode
+          ? `<button class="fcard-code" type="button" title="Copy island code">${game.islandCode} ⧉</button>`
+          : '') +
+        `<a class="fcard-play" href="${game.link}" target="_blank" rel="noopener">${game.islandCode ? 'Play on Fortnite ↗' : ctaLabel(game.status)}</a>` +
+        `</div>` +
+        `</div>`;
+
+      const copyBtn = card.querySelector('.fcard-code');
+      if (copyBtn) bindCopy(copyBtn, game.islandCode);
+
+      grid.appendChild(card);
+    });
+  })();
+
   /* ── Build catalog entries ────────────────────────────────── */
   const container = document.getElementById('entries');
 
@@ -92,16 +160,32 @@
     entry.className = 'entry';
     entry.dataset.engine = game.engine;
 
-    const row = document.createElement('button');
-    row.type = 'button';
+    /* Row is a div (not a button) so the direct play link can nest
+       inside it legally; toggle interaction is bound below. */
+    const row = document.createElement('div');
     row.className = 'entry-row';
+    row.setAttribute('role', 'button');
+    row.setAttribute('tabindex', '0');
     row.setAttribute('aria-expanded', 'false');
+
+    const thumbHtml = game.thumbnail
+      ? `<span class="entry-thumb"><img src="${game.thumbnail}" alt="" loading="lazy"></span>`
+      : `<span class="entry-thumb" aria-hidden="true"></span>`;
+
     row.innerHTML =
       `<span class="entry-no">${no}</span>` +
+      thumbHtml +
+      `<span class="entry-main">` +
+      `<span class="entry-titleline">` +
       `<span class="entry-title">${escapeHtml(game.title)}</span>` +
-      `<span class="entry-engine">${ENGINE_LABEL[game.engine] || game.engine.toUpperCase()}</span>` +
-      `<span class="entry-genre">${escapeHtml(game.genre)}</span>` +
       `<span class="entry-year">${game.year}</span>` +
+      `</span>` +
+      `<span class="entry-blurb">${escapeHtml(game.blurb || '')}</span>` +
+      `</span>` +
+      `<span class="entry-genre">${escapeHtml(game.genre)}</span>` +
+      `<span class="entry-engine">${ENGINE_LABEL[game.engine] || game.engine.toUpperCase()}</span>` +
+      `<span class="entry-metric">${escapeHtml(inlineMetric(game))}</span>` +
+      `<a class="entry-link" href="${game.link}" target="_blank" rel="noopener" aria-label="Open ${escapeHtml(game.title)}">${rowLinkLabel(game)}</a>` +
       `<span class="entry-toggle" aria-hidden="true">+</span>`;
 
     const detail = document.createElement('div');
@@ -130,15 +214,23 @@
       `<div class="entry-metrics">${metricsHtml}</div>` +
       `<div class="entry-desc">` + renderMarkdown(game.description || '') + `</div>` +
       `<div class="entry-media">${mediaHtml}</div>` +
-      `<a class="entry-cta" href="${game.link}" target="_blank" rel="noopener">${ctaLabel(game.status)}</a>` +
+      `<a class="entry-cta" href="${game.link}" target="_blank" rel="noopener">${game.islandCode ? `Play — ${game.islandCode} ↗` : ctaLabel(game.status)}</a>` +
       `</div>` +
       `</div>`;
 
-    row.addEventListener('click', () => {
+    function toggle() {
       const open = entry.classList.toggle('entry--open');
       row.setAttribute('aria-expanded', String(open));
       setDetailHeight(entry, open);
+    }
+
+    row.addEventListener('click', toggle);
+    row.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
     });
+
+    /* Direct play link must not toggle the accordion */
+    row.querySelector('.entry-link').addEventListener('click', e => e.stopPropagation());
 
     entry.appendChild(row);
     entry.appendChild(detail);
@@ -164,76 +256,6 @@
           }
         });
       });
-    });
-  })();
-
-  /* ── Cursor-following thumbnail peek (desktop only) ───────── */
-  (function peek() {
-    const img = document.getElementById('peek');
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!fine || reducedMotion) return;
-
-    const OFFX = 28, OFFY = -70;
-    let tx = 0, ty = 0;          // target (cursor + offset)
-    let cx = 0, cy = 0;          // current (lagged)
-    let prevX = 0;               // last frame x, for velocity
-    let lean = 0;                // smoothed horizontal velocity → rotation
-    let visible = false, raf = null;
-
-    function move(e) {
-      tx = e.clientX + OFFX;
-      ty = e.clientY + OFFY;
-    }
-
-    function loop(now) {
-      // position lags behind cursor — the heavier the lerp, the more drift
-      cx += (tx - cx) * 0.16;
-      cy += (ty - cy) * 0.16;
-
-      // velocity of the lagged point drives the lean (rotate into the swing)
-      const vx = cx - prevX;
-      prevX = cx;
-      lean += (vx - lean) * 0.2;
-
-      const rot = Math.max(-22, Math.min(22, lean * 1.6)) - 1.5; // base −1.5° rest tilt
-      const bob = Math.sin(now / 420) * 6;                        // gentle float
-      const skew = Math.max(-6, Math.min(6, lean * 0.5));         // slight whip
-
-      img.style.left = cx + 'px';
-      img.style.top = (cy + bob) + 'px';
-      img.style.transform = `rotate(${rot.toFixed(2)}deg) skewX(${skew.toFixed(2)}deg)`;
-
-      raf = visible ? requestAnimationFrame(loop) : null;
-    }
-
-    function show(thumb, e) {
-      img.src = thumb;
-      tx = cx = e.clientX + OFFX;
-      ty = cy = e.clientY + OFFY;
-      prevX = cx;
-      lean = 0;
-      img.classList.add('peek--on');
-      if (!visible) { visible = true; raf = requestAnimationFrame(loop); }
-    }
-
-    function hide() {
-      visible = false;
-      img.classList.remove('peek--on');
-      img.style.transform = '';
-    }
-
-    container.querySelectorAll('.entry').forEach((entry, i) => {
-      const row = entry.querySelector('.entry-row');
-      const thumb = GAMES[i] && GAMES[i].thumbnail;
-      if (!thumb) return;
-
-      row.addEventListener('mouseenter', e => {
-        if (entry.classList.contains('entry--open')) return;
-        show(thumb, e);
-      });
-      row.addEventListener('mousemove', move);
-      row.addEventListener('mouseleave', hide);
-      row.addEventListener('click', hide);
     });
   })();
 
@@ -266,7 +288,7 @@
 
   /* ── Scroll reveal ────────────────────────────────────────── */
   (function reveals() {
-    const targets = document.querySelectorAll('.entry, .tool, .about-lede, .about-body, .about-stats');
+    const targets = document.querySelectorAll('.fcard, .entry, .tool, .about-lede, .about-body, .about-stats');
     targets.forEach(t => t.classList.add('reveal'));
     const obs = new IntersectionObserver(entries => {
       for (const e of entries) {
