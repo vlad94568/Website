@@ -1,304 +1,80 @@
-/* ════════════════════════════════════════════════════════════════
-   vladdev — Collected Works
-   featured cards · catalog accordion · engine filter · ticker
-   ════════════════════════════════════════════════════════════════ */
-
+/* Page behaviour: game cards, theme, copy buttons, video, car slider */
 (function () {
   'use strict';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ENGINE_LABEL = { uefn: 'UEFN', unity: 'UNITY', godot: 'GODOT', pygame: 'PYGAME' };
+  /* ── Cards ── */
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const card = g => `
+    <article class="card" id="${slug(g.title)}">
+      <a class="card-img" href="${esc(g.link)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(g.image)}" alt="" width="880" height="660" loading="lazy"></a>
+      <h3>${esc(g.title)} <span>${g.year}</span></h3>
+      <p>${esc(g.blurb)}</p>
+      ${g.stat ? `<p class="card-stat">${esc(g.stat)}</p>` : ''}
+      <div class="actions">
+        <a class="link" href="${esc(g.link)}" target="_blank" rel="noopener" aria-label="${esc(g.linkLabel + ': ' + g.title)}">${esc(g.linkLabel)}</a>
+        ${g.islandCode ? `<button class="code" type="button" data-code="${esc(g.islandCode)}">${esc(g.islandCode)}</button>` : ''}
+      </div>
+    </article>`;
+  const fill = (id, group) => { document.getElementById(id).innerHTML = GAMES.filter(g => g.group === group).map(card).join(''); };
+  fill('grid-fortnite', 'fortnite');
+  fill('grid-older', 'older');
 
-  /* ── Theme toggle (light "day edition" / dark "night edition") ── */
-  (function themeToggle() {
-    const btn = document.getElementById('theme-toggle');
-    if (!btn) return;
+  /* ── Age: updates itself. Rounded to the start of the next month so the
+     exact birthday isn't published in the source. ── */
+  const now = new Date();
+  document.getElementById('age').textContent = now.getFullYear() - 2008 - (now.getMonth() < 8 ? 1 : 0);
 
-    function apply(theme) {
-      if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
-      else delete document.documentElement.dataset.theme;
-      btn.textContent = theme === 'dark' ? 'DAY' : 'NIGHT';
-      btn.setAttribute('aria-pressed', String(theme === 'dark'));
-      btn.setAttribute('aria-label',
-        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    }
+  /* ── Theme (the road stays at sunset, the page switches) ── */
+  const root = document.documentElement, toggle = document.getElementById('theme-toggle');
+  const label = () => {
+    const light = root.dataset.theme === 'light';
+    toggle.textContent = light ? 'Night' : 'Day';
+    toggle.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+  };
+  label();
+  toggle.addEventListener('click', () => {
+    const light = root.dataset.theme !== 'light';
+    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+    try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (e) {}
+    label();
+  });
 
-    apply(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  /* ── Copy island codes ── */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.code');
+    if (!b || b.dataset.busy) return;
+    const done = () => {
+      b.dataset.busy = 1; b.textContent = 'Copied';
+      setTimeout(() => { b.textContent = b.dataset.code; delete b.dataset.busy; }, 1200);
+    };
+    // no clipboard access: leave the code on show, selected, ready for Ctrl+C
+    const pick = () => getSelection().selectAllChildren(b);
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.code).then(done, pick); else pick();
+  });
+  document.querySelectorAll('.code').forEach(b => { b.title = 'Copy island code'; });
 
-    btn.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('theme', next); } catch (e) { /* private mode */ }
-      apply(next);
-    });
-  })();
+  /* ── Wireframe / paint slider ── */
+  const cmp = document.getElementById('compare'), range = cmp.querySelector('input');
+  range.addEventListener('input', () => cmp.style.setProperty('--cut', range.value + '%'));
 
-  /* ── Minimal markdown → HTML (bold, italics, links, bullets) ── */
-  function escapeHtml(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
+  /* ── Car build steps ── */
+  const build = document.getElementById('build'), tabs = [...build.querySelectorAll('button')];
+  const only = (list, i) => [...list].forEach((el, n) => { el.hidden = n !== i; });
+  tabs.forEach((t, i) => t.addEventListener('click', () => {
+    tabs.forEach(o => o.setAttribute('aria-pressed', String(o === t)));
+    const pic = build.querySelectorAll('.build-view img');
+    pic[i].loading = 'eager'; only(pic, i); only(build.querySelectorAll('.build-cap p'), i);
+  }));
 
-  function inlineMd(s) {
-    return s
-      .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,
-        '<a href="$2" target="_blank" rel="noopener">$1</a>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*([^*]+)\*/g, '<em>$1</em>');
-  }
-
-  function renderMarkdown(text) {
-    const blocks = text.trim().split(/\n\s*\n/);
-    return blocks.map(block => {
-      const lines = block.split('\n');
-      if (lines.every(l => l.trim().startsWith('- '))) {
-        const items = lines
-          .map(l => `<li>${inlineMd(escapeHtml(l.trim().slice(2)))}</li>`)
-          .join('');
-        return `<ul>${items}</ul>`;
-      }
-      return `<p>${inlineMd(escapeHtml(block))}</p>`;
-    }).join('');
-  }
-
-  function ctaLabel(status) {
-    if (status === 'Prototype') return 'View repo ↗';
-    if (status === 'In Development') return 'View project ↗';
-    return 'Play the game ↗';
-  }
-
-  /* Inline metric string for rows/cards: "280 CCU · 121K MIN" */
-  function inlineMetric(game) {
-    if (game.status === 'Prototype') return 'PROTOTYPE';
-    if (!game.metrics || !game.metrics.length) return '';
-    return game.metrics.slice(0, 2).map(m => {
-      const label = /concurrent/i.test(m.label) ? 'CCU'
-                  : /minutes/i.test(m.label) ? 'MIN'
-                  : m.label.toUpperCase();
-      return `${m.value} ${label}`;
-    }).join(' · ');
-  }
-
-  /* Direct row link: island code for UEFN, store/repo elsewhere */
-  function rowLinkLabel(game) {
-    if (game.islandCode) return `${game.islandCode} ↗`;
-    if (game.status === 'Prototype') return 'VIEW REPO ↗';
-    if (/itch\.io/.test(game.link)) return 'PLAY ON ITCH ↗';
-    return 'PLAY ↗';
-  }
-
-  /* ── Copy island code (featured cards) ────────────────────── */
-  function bindCopy(btn, code) {
-    btn.addEventListener('click', () => {
-      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-      const orig = btn.textContent;
-      btn.textContent = 'COPIED ✓';
-      btn.disabled = true;
-      setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 1200);
-    });
-  }
-
-  /* ── Featured cards — the flagship islands ────────────────── */
-  (function featured() {
-    const grid = document.getElementById('featured-grid');
-    if (!grid) return;
-
-    const picks = GAMES.filter(g => g.featured).sort((a, b) => b.year - a.year);
-
-    picks.forEach(game => {
-      const card = document.createElement('article');
-      card.className = 'fcard';
-
-      const meta = `${game.year} · ${escapeHtml(game.genre)} · ${ENGINE_LABEL[game.engine] || game.engine.toUpperCase()}`;
-
-      card.innerHTML =
-        `<div class="fcard-media"><img src="${game.thumbnail}" alt="${escapeHtml(game.title)} cover" loading="lazy"></div>` +
-        `<div class="fcard-body">` +
-        `<div class="fcard-head">` +
-        `<span class="fcard-title">${escapeHtml(game.title)}</span>` +
-        `<span class="fcard-meta">${meta}</span>` +
-        `</div>` +
-        `<div class="fcard-metric">${escapeHtml(inlineMetric(game))}</div>` +
-        `<p class="fcard-blurb">${escapeHtml(game.blurb || '')}</p>` +
-        `<div class="fcard-actions">` +
-        (game.islandCode
-          ? `<button class="fcard-code" type="button" title="Copy island code">${game.islandCode} ⧉</button>`
-          : '') +
-        `<a class="fcard-play" href="${game.link}" target="_blank" rel="noopener">${game.islandCode ? 'Play on Fortnite ↗' : ctaLabel(game.status)}</a>` +
-        `</div>` +
-        `</div>`;
-
-      const copyBtn = card.querySelector('.fcard-code');
-      if (copyBtn) bindCopy(copyBtn, game.islandCode);
-
-      grid.appendChild(card);
-    });
-  })();
-
-  /* ── Build catalog entries ────────────────────────────────── */
-  const container = document.getElementById('entries');
-
-  function setDetailHeight(entry, open) {
-    const detail = entry.querySelector('.entry-detail');
-    const inner = detail.firstElementChild;
-    if (open) {
-      detail.style.height = inner.scrollHeight + 'px';
-      detail.addEventListener('transitionend', function done(e) {
-        if (e.propertyName !== 'height') return;
-        if (entry.classList.contains('entry--open')) detail.style.height = 'auto';
-        detail.removeEventListener('transitionend', done);
-      });
-    } else {
-      // pin current height so the transition has a start value
-      detail.style.height = detail.offsetHeight + 'px';
-      void detail.offsetHeight;
-      detail.style.height = '0px';
-    }
-  }
-
-  function buildEntry(game, index) {
-    const no = String(index + 1).padStart(3, '0');
-    const entry = document.createElement('div');
-    entry.className = 'entry';
-    entry.dataset.engine = game.engine;
-
-    /* Row is a div (not a button) so the direct play link can nest
-       inside it legally; toggle interaction is bound below. */
-    const row = document.createElement('div');
-    row.className = 'entry-row';
-    row.setAttribute('role', 'button');
-    row.setAttribute('tabindex', '0');
-    row.setAttribute('aria-expanded', 'false');
-
-    const thumbHtml = game.thumbnail
-      ? `<span class="entry-thumb"><img src="${game.thumbnail}" alt="" loading="lazy"></span>`
-      : `<span class="entry-thumb" aria-hidden="true"></span>`;
-
-    row.innerHTML =
-      `<span class="entry-no">${no}</span>` +
-      thumbHtml +
-      `<span class="entry-main">` +
-      `<span class="entry-titleline">` +
-      `<span class="entry-title">${escapeHtml(game.title)}</span>` +
-      `<span class="entry-year">${game.year}</span>` +
-      `</span>` +
-      `<span class="entry-blurb">${escapeHtml(game.blurb || '')}</span>` +
-      `</span>` +
-      `<span class="entry-genre">${escapeHtml(game.genre)}</span>` +
-      `<span class="entry-engine">${ENGINE_LABEL[game.engine] || game.engine.toUpperCase()}</span>` +
-      `<span class="entry-metric">${escapeHtml(inlineMetric(game))}</span>` +
-      `<a class="entry-link" href="${game.link}" target="_blank" rel="noopener" aria-label="Open ${escapeHtml(game.title)}">${rowLinkLabel(game)}</a>` +
-      `<span class="entry-toggle" aria-hidden="true">+</span>`;
-
-    const detail = document.createElement('div');
-    detail.className = 'entry-detail';
-
-    const metricsHtml = (game.metrics || []).map(m =>
-      `<div class="emetric">` +
-      `<div class="emetric-num">${escapeHtml(m.value)}</div>` +
-      `<div class="emetric-label">${escapeHtml(m.label)}</div>` +
-      `</div>`
-    ).join('');
-
-    const shotsHtml = (game.screenshots || []).slice(0, 3).map(src =>
-      `<img src="${src}" alt="${escapeHtml(game.title)} screenshot" loading="lazy">`
-    ).join('');
-
-    const mediaHtml = shotsHtml ||
-      (game.thumbnail
-        ? `<img src="${game.thumbnail}" alt="${escapeHtml(game.title)} cover" loading="lazy">`
-        : '');
-
-    detail.innerHTML =
-      `<div class="entry-detail-inner">` +
-      `<div class="entry-detail-rule">${escapeHtml(game.dateRange || String(game.year))}</div>` +
-      `<div class="entry-detail-main">` +
-      `<div class="entry-metrics">${metricsHtml}</div>` +
-      `<div class="entry-desc">` + renderMarkdown(game.description || '') + `</div>` +
-      `<div class="entry-media">${mediaHtml}</div>` +
-      `<a class="entry-cta" href="${game.link}" target="_blank" rel="noopener">${game.islandCode ? `Play — ${game.islandCode} ↗` : ctaLabel(game.status)}</a>` +
-      `</div>` +
-      `</div>`;
-
-    function toggle() {
-      const open = entry.classList.toggle('entry--open');
-      row.setAttribute('aria-expanded', String(open));
-      setDetailHeight(entry, open);
-    }
-
-    row.addEventListener('click', toggle);
-    row.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-    });
-
-    /* Direct play link must not toggle the accordion */
-    row.querySelector('.entry-link').addEventListener('click', e => e.stopPropagation());
-
-    entry.appendChild(row);
-    entry.appendChild(detail);
-    return entry;
-  }
-
-  GAMES.forEach((game, i) => container.appendChild(buildEntry(game, i)));
-
-  /* ── Engine filter (ghost non-matching rows) ──────────────── */
-  (function filters() {
-    const buttons = document.querySelectorAll('.filter');
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.toggle('filter--active', b === btn));
-        const f = btn.dataset.filter;
-        container.querySelectorAll('.entry').forEach(entry => {
-          const ghost = f !== 'all' && entry.dataset.engine !== f;
-          entry.classList.toggle('entry--ghost', ghost);
-          if (ghost && entry.classList.contains('entry--open')) {
-            entry.classList.remove('entry--open');
-            entry.querySelector('.entry-row').setAttribute('aria-expanded', 'false');
-            setDetailHeight(entry, false);
-          }
-        });
-      });
-    });
-  })();
-
-  /* ── Row sway: title drifts toward cursor ─────────────────── */
-  (function sway() {
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!fine || reducedMotion) return;
-
-    container.querySelectorAll('.entry-row').forEach(row => {
-      const title = row.querySelector('.entry-title');
-
-      row.addEventListener('mousemove', e => {
-        const r = row.getBoundingClientRect();
-        const t = (e.clientX - r.left) / r.width - 0.5; // -0.5 … 0.5
-        title.style.transform = `translateX(${(t * 18).toFixed(1)}px)`;
-      });
-
-      row.addEventListener('mouseleave', () => {
-        title.style.transform = '';
-      });
-    });
-  })();
-
-  /* ── Ticker: duplicate content for seamless loop ──────────── */
-  (function ticker() {
-    const track = document.getElementById('ticker-track');
-    if (!track) return;
-    track.appendChild(track.querySelector('.ticker-content').cloneNode(true));
-  })();
-
-  /* ── Scroll reveal ────────────────────────────────────────── */
-  (function reveals() {
-    const targets = document.querySelectorAll('.fcard, .entry, .tool, .about-lede, .about-body, .about-stats');
-    targets.forEach(t => t.classList.add('reveal'));
-    const obs = new IntersectionObserver(entries => {
-      for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add('reveal--in');
-          obs.unobserve(e.target);
-        }
-      }
-    }, { threshold: 0.1 });
-    targets.forEach(t => obs.observe(t));
-  })();
-
+  /* ── Videos: play while on screen, unless paused or reduced motion ── */
+  let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const v = document.getElementById('wyr-video'), vb = document.getElementById('wyr-toggle');
+  const sync = () => { vb.textContent = v.paused ? 'Play' : 'Pause'; };
+  v.addEventListener('play', sync); v.addEventListener('pause', sync);
+  vb.addEventListener('click', () => { wanted = v.paused; if (wanted) v.play().catch(() => {}); else v.pause(); });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && wanted) e.target.play().catch(() => {}); else e.target.pause();
+  }), { threshold: .3 });
+  document.querySelectorAll('video.auto').forEach(el => io.observe(el));
 })();
