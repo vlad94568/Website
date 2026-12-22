@@ -43,7 +43,7 @@ const GAMES = [
   {
     title: "Squid Loop", year: 2025, group: "fortnite",
     blurb: "Elimination minigames inspired by Squid Game, played head to head.",
-    stat: "108 players at once",
+    stat: "21.3K minutes played",
     image: "assets/work/squid-loop.webp",
     link: "https://www.fortnite.com/@vladdev/6087-9071-4436", linkLabel: "Play on Fortnite",
     islandCode: "6087-9071-4436"

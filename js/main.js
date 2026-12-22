@@ -68,13 +68,19 @@
   }));
 
   /* ── Videos: play while on screen, unless paused or reduced motion ── */
-  let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const v = document.getElementById('wyr-video'), vb = document.getElementById('wyr-toggle');
-  const sync = () => { vb.textContent = v.paused ? 'Play' : 'Pause'; };
-  v.addEventListener('play', sync); v.addEventListener('pause', sync);
-  vb.addEventListener('click', () => { wanted = v.paused; if (wanted) v.play().catch(() => {}); else v.pause(); });
+  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting && wanted) e.target.play().catch(() => {}); else e.target.pause();
+    const v = e.target;
+    if (e.isIntersecting && !v.dataset.stopped) v.play().catch(() => {}); else v.pause();
   }), { threshold: .3 });
-  document.querySelectorAll('video.auto').forEach(el => io.observe(el));
+  document.querySelectorAll('video.auto').forEach(v => {
+    if (!motion) v.dataset.stopped = 1;
+    io.observe(v);
+    const btn = v.parentElement.querySelector('.video-btn'), hit = btn || v.closest('.clip');
+    if (!hit) return;
+    hit.addEventListener('click', () => {
+      if (v.paused) { delete v.dataset.stopped; v.play().catch(() => {}); } else { v.dataset.stopped = 1; v.pause(); }
+    });
+    if (btn) ['play', 'pause'].forEach(n => v.addEventListener(n, () => { btn.textContent = v.paused ? 'Play' : 'Pause'; }));
+  });
 })();

@@ -7,7 +7,14 @@
   <meta name="description" content="Vlad Ivanov (VladDev) builds games with AI: Claude writes the code and drives Blender and UEFN, Vlad directs. Fortnite islands played for 370K+ minutes.">
   <meta property="og:title" content="VladDev: I build games">
   <meta property="og:description" content="Party games, shooters, puzzles and a driving game, built with AI workflows.">
-  <meta property="og:image" content="assets/work/og.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vlad94568.github.io/Website/">
+  <meta property="og:image" content="https://vlad94568.github.io/Website/assets/work/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cartoon portrait of Vlad next to the words: I'm Vlad. I build games. Below, pictures of five of the games.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Vlad94568">
   <meta name="theme-color" content="#fbb092">
   <link rel="icon" type="image/webp" href="assets/pfp-192.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +44,7 @@
     <img src="assets/pfp.png" alt="Cartoon portrait of Vlad looking unimpressed" width="400" height="400">
     <div>
       <h1>I'm Vlad.<br>I build games.</h1>
-      <p>These days I build them with AI: Claude writes the code and drives the tools, I direct. Eight games out so far, played for <strong>371,600 minutes</strong> on Fortnite.</p>
+      <p>These days I build them with AI: Claude writes the code and drives the tools, I direct. Eight games out so far. The five on Fortnite have been played for <strong>371,600 minutes</strong>.</p>
     </div>
   </div>
   <nav class="strips" aria-label="Jump to a game">
@@ -82,9 +89,21 @@
     <p id="over-best"></p>
     <div class="over-actions">
       <button class="sign" id="again" type="button">Drive again</button>
+      <a class="plain follow-x" href="https://x.com/Vlad94568" target="_blank" rel="noopener">Follow on X for launch</a>
       <button class="plain" id="quit2" type="button">Stop driving</button>
     </div>
   </div>
+    </div>
+
+    <!-- real gameplay -->
+    <div class="gameplay">
+      <h3>The real game, in Fortnite</h3>
+      <div class="film">
+        <video class="auto" muted loop playsinline preload="none" poster="assets/work/cut-up-gameplay.webp" width="1280" height="720" aria-label="CUT UP gameplay: a violet coupe weaves through highway traffic on a rainy night, then at sunset, chaining near misses for cash"><source src="assets/work/cut-up-gameplay.mp4" type="video/mp4"></video>
+        <button class="video-btn" type="button">Play</button>
+      </div>
+      <!-- after launch: change both "follow-x" links to the Fortnite page -->
+      <p class="next"><a class="btn btn--big follow-x" href="https://x.com/Vlad94568" target="_blank" rel="noopener">Follow on X for launch</a></p>
     </div>
 
     <div class="compare" id="compare" style="--cut:50%">
@@ -108,7 +127,7 @@
     <div class="wrap wyr-grid">
       <div class="wyr-video">
         <video class="auto" id="wyr-video" muted loop playsinline preload="none" poster="assets/work/wyr-poster.webp" width="960" height="540" aria-label="Gameplay from Would You Rather: players crossing hex tiles, spinning platforms and a giant ball"><source src="assets/work/wyr.mp4" type="video/mp4"></video>
-        <button class="video-btn" id="wyr-toggle" type="button">Play</button>
+        <button class="video-btn" type="button">Play</button>
       </div>
       <div class="wyr-text">
         <h2>Would You Rather</h2>
@@ -148,40 +167,41 @@
         <div class="node game"><h3>The game</h3><p>Playable, then judged</p></div>
         <div class="back"><span>I play it. What I learn goes back in.</span></div>
       </div>
-      <p class="map-note">The bridge is about 3,400 lines of Python that let Claude work inside the live Fortnite editor: place things, import models, build, and read the logs. Its Blender sync started from <a href="https://github.com/KiKoZl1" target="_blank" rel="noopener">BlenderBridge by KiKoZl</a>.</p>
+      <p class="map-note">The bridge is about 3,400 lines of Python that let Claude work inside the live Fortnite editor. Its Blender sync started from <a href="https://github.com/KiKoZl1" target="_blank" rel="noopener">BlenderBridge by KiKoZl</a>.</p>
 
       <h3 class="sub" id="modeling">3D: teaching Claude to model a car</h3>
-      <p class="intro">I've put a lot of time into this one. Claude can't eyeball a shape, so I built a process where it measures. Every car is its own script. After each pass Claude checks the model against the reference in centimetres, fixes the worst spots and goes again. Click through one car:</p>
+      <p class="intro">Claude can't eyeball a shape, so I spent a lot of time building a process where it measures. Each car is a script that Claude checks against the reference in centimetres, fixes and runs again. Click through one:</p>
       <div class="build" id="build">
         <div class="build-tabs" role="group" aria-label="Build step"><button type="button" data-i="0" aria-pressed="true">Reference</button><button type="button" data-i="1" aria-pressed="false">Shape</button><button type="button" data-i="2" aria-pressed="false">Outline check</button><button type="button" data-i="3" aria-pressed="false">Heatmap</button><button type="button" data-i="4" aria-pressed="false">Reflections</button><button type="button" data-i="5" aria-pressed="false">Finished</button></div>
         <div class="build-view"><img src="assets/work/build/ref.webp" alt="Blue reference picture of a boxy coupe" width="1200" height="800" loading="lazy"><img src="assets/work/build/clay.webp" alt="Grey clay model of the same car" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/outline.webp" alt="Green overlay of model and reference with red and blue edges" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/heat.webp" alt="Model coloured red and blue by how far off the surface is" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/zebra.webp" alt="Model with black and white striped reflections" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/done.webp" alt="Finished violet car" width="1200" height="800" loading="lazy" hidden></div>
         <div class="build-cap" aria-live="polite"><p>An AI picture sets the target. There is one for every angle.</p><p hidden>Claude scripts the bare body. I have to approve it here before anything else gets built.</p><p hidden>The model laid over the reference. Red is missing, blue sticks out too far.</p><p hidden>The surface compared with a rough AI-made 3D guide. Red has to grow, blue has to shrink.</p><p hidden>Striped reflections show dents and waves that plain paint hides.</p><p hidden>Paint, lamps, wheels and interior. I approve it once more, then Claude puts it in the game.</p></div>
       </div>
-      <p class="intro">That car went from reference picture to the game in one afternoon. All 12 in CUT UP were made with Claude in Blender:</p>
+      <p class="intro">That one took an afternoon, from picture to game. All 12 CUT UP cars were made this way, with Claude in Blender:</p>
       <div class="lineup" role="img" aria-label="All 12 CUT UP cars, from a yellow grand tourer and a boxy off-roader to a green wedge supercar"><img src="assets/work/cars/01.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/02.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/03.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/04.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/05.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/06.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/07.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/08.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/09.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/10.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/11.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/12.webp" alt="" width="400" height="236" loading="lazy"></div>
-      <p class="intro">The same setup makes the traffic, the props in Would You Rather, and rigs and animates characters.</p>
 
       <h3 class="sub">Would You Rather: 13 minigames shipped, 4 cut</h3>
-      <div class="made">
-        <ol class="loop">
-          <li><h4>Pitch</h4><p>Claude pitches a batch of minigames. I pick one and add my own twist.</p></li>
-          <li><h4>Build</h4><p>Claude writes the rules in Verse, makes the props in Blender and puts it in the game.</p></li>
-          <li><h4>Stress test</h4><p>Bots play round after round while Claude reads the logs. One run seated them about 400 times and caught 5 dying before the round even started.</p></li>
-          <li><h4>Verdict</h4><p>Friends and I play it. It ships, changes or goes.</p></li>
-        </ol>
-        <div class="cuts">
-          <h4>What I cut</h4>
-          <dl>
-            <div><dt>Maze</dt><dd>Felt like a puzzle level, not a game show.</dd></div>
-            <div><dt>King of the Crown</dt><dd>Boring with only a few players.</dd></div>
-            <div><dt>Block Party</dt><dd>Moving walls never pushed players cleanly.</dd></div>
-            <div><dt>Pig Scramble</dt><dd>The bigger team had the edge. Rebuilt as Pig Stampede.</dd></div>
-          </dl>
-        </div>
+      <p class="intro">Claude pitches ideas and I pick one. Claude builds it, bots stress test it, then friends and I play it. It ships, changes or goes.</p>
+      <div class="clips">
+        <button class="clip" type="button" aria-label="Play or pause the Hex Drop clip"><video class="auto" muted loop playsinline preload="none" poster="assets/work/clips/hex-drop.webp" width="560" height="350"><source src="assets/work/clips/hex-drop.mp4" type="video/mp4"></video><span>Hex Drop</span></button>
+        <button class="clip" type="button" aria-label="Play or pause the Spin Platform clip"><video class="auto" muted loop playsinline preload="none" poster="assets/work/clips/spin-platform.webp" width="560" height="350"><source src="assets/work/clips/spin-platform.mp4" type="video/mp4"></video><span>Spin Platform</span></button>
+        <button class="clip" type="button" aria-label="Play or pause the Paint Wars clip"><video class="auto" muted loop playsinline preload="none" poster="assets/work/clips/paint-wars.webp" width="560" height="350"><source src="assets/work/clips/paint-wars.mp4" type="video/mp4"></video><span>Paint Wars</span></button>
+        <button class="clip" type="button" aria-label="Play or pause the Crown Ball clip"><video class="auto" muted loop playsinline preload="none" poster="assets/work/clips/crown-ball.webp" width="560" height="350"><source src="assets/work/clips/crown-ball.mp4" type="video/mp4"></video><span>Crown Ball</span></button>
+      </div>
+      <div class="cut-box">
+        <h4>The four I cut</h4>
+        <dl class="cuts">
+          <div><dt>Maze</dt><dd>Felt like a puzzle level, not a game show.</dd></div>
+          <div><dt>King of the Crown</dt><dd>Boring with only a few players.</dd></div>
+          <div><dt>Block Party</dt><dd>Moving walls never pushed players cleanly.</dd></div>
+          <div><dt>Pig Scramble</dt><dd>Unfair for the smaller team. Rebuilt as Pig Stampede.</dd></div>
+        </dl>
       </div>
 
+      <div class="split">
+      <div>
       <h3 class="sub">Music: Claude can't hear, so I listen</h3>
-      <p class="intro">I built a music skill that has Claude write songs as code, then render, mix and master them on my PC. It measures the sound. I say how it feels. This is NEON TIDE, the CUT UP lobby song and my favorite so far.</p>
+      <p class="intro">My music skill has Claude write songs as code, then mix and master them by measuring the sound. I say how it feels. This is NEON TIDE, the CUT UP lobby song and my favorite so far.</p>
+      </div>
       <div class="player">
         <div class="player-top">
           <button class="btn btn--big" id="neon-play" type="button" aria-label="Play or pause NEON TIDE">Play</button>
@@ -193,18 +213,20 @@
         </div>
         <audio id="neon" src="assets/audio/neon-tide.mp3" preload="none" loop></audio>
       </div>
+      </div>
+
+      <div class="split">
+      <div>
       <h3 class="sub">It remembers what went wrong</h3>
-      <ol class="chain">
-        <li><h4>The mistake</h4><p>AI-generated car meshes looked great from far away and terrible up close. Rounds of fixes didn't save them.</p></li>
-        <li><h4>The rule</h4><p>Never use one as a car body, only as a hidden measuring guide. It went into the car skill, so no chat has to relearn it.</p></li>
-        <li><h4>The next car</h4><p>The violet one above, started the next day with that rule. In the game by evening.</p></li>
-      </ol>
+      <p class="intro">AI-generated car meshes looked great from far away and terrible up close. So the car skill now bans them as bodies, and no chat has to relearn it. The violet car was built with that rule the next day.</p>
+        <p class="ai-site">This site was built the same way.</p>
+      </div>
       <dl class="totals">
-        <div><dt>lines of Verse in CUT UP and Would You Rather</dt><dd>41,000</dd></div>
+        <div><dt>lines of Verse in two games</dt><dd>41,000</dd></div>
         <div><dt>saved notes across both games</dt><dd>200+</dd></div>
         <div><dt>skill files Claude works from</dt><dd>16</dd></div>
       </dl>
-      <p class="ai-site">This site was built the same way.</p>
+      </div>
     </div>
   </section>
 

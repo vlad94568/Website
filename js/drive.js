@@ -138,8 +138,8 @@
   }
   /* soft light: one pre-painted sprite per colour */
   const glows = {};
-  function glow(x, y, r, col, a) {
-    if (r < .6) return;
+  function glow(x, y, r, col, a, scaled) {
+    if (r < .6 && !scaled) return;
     let c = glows[col];
     if (!c) {
       c = glows[col] = document.createElement('canvas'); c.width = c.height = 128;
@@ -181,13 +181,8 @@
     g.addColorStop(0, '#d98240'); g.addColorStop(.05, '#8c4d3c'); g.addColorStop(.2, '#43293a'); g.addColorStop(1, '#1d1622');
     ctx.fillStyle = g; ribbon(-edge, 0, edge, 0, z0, FAR * 3, 26);
     // sun on wet asphalt
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const rg = ctx.createLinearGradient(0, HOR, 0, H);
-    rg.addColorStop(0, 'rgba(255,170,80,.55)'); rg.addColorStop(.3, 'rgba(255,120,50,.2)'); rg.addColorStop(1, 'rgba(255,100,40,0)');
-    ctx.fillStyle = rg;
-    ctx.globalAlpha = .16;
-    for (let k = 1; k > .05; k -= .1) quad(sunX - 12 * k, HOR, sunX + 12 * k, HOR, sunX + W * .15 * k, H, sunX - W * .15 * k, H);
-    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, HOR, W, H - HOR); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+    ctx.translate(sunX, HOR); ctx.scale(W * .075, H - HOR); glow(0, 0, 1, '255,140,62', .85, true); ctx.restore();
     // markings
     ctx.fillStyle = 'rgba(255,236,214,.85)';
     [-HALF - .1, HALF + .1].forEach(x => ribbon(x - .08, 0, x + .08, 0, z0, 200, 18));
@@ -487,7 +482,7 @@
   document.querySelectorAll('input[name=car]').forEach(r => r.addEventListener('change', () => { carKind = r.value; if (still) draw(); }));
 
   new IntersectionObserver(es => {
-    visible = es[0].isIntersecting;
+    visible = es[es.length - 1].isIntersecting;
     if (!visible && mode !== 'cruise') quit();
     wake();
   }, { threshold: .15 }).observe(hero);
