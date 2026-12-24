@@ -82,7 +82,8 @@ h3 { font-weight: 800; font-size: 1.3rem; line-height: 1.25; }
 .sign:hover { background: #0f8459; box-shadow: inset 0 0 0 3px #0f8459, inset 0 0 0 5px #f6faf2; }
 .stage-text { position: absolute; left: max(24px, calc((100% - 1180px) / 2)); top: 50%; transform: translateY(-54%); max-width: 480px; pointer-events: none; transition: opacity .25s; }
 .stage-text > * { pointer-events: auto; }
-.stage h2 { font-size: clamp(4rem, 10.5vw, 8.4rem); line-height: .84; text-shadow: 0 2px 30px rgba(43, 20, 40, .55); }
+.stage h2 { font-size: clamp(4rem, 10.5vw, 8.4rem); }
+.stage h2 img { width: 3.4em; height: auto; filter: drop-shadow(0 2px 14px rgba(43, 20, 40, .55)); }
 .stage-text p { margin-top: 22px; font-size: 1.2rem; line-height: 1.5; text-shadow: 0 1px 14px rgba(30, 14, 30, .9), 0 0 3px rgba(30, 14, 30, .6); }
 .stage-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-top: 28px; }
 .cars { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; }
