@@ -5,15 +5,19 @@
 
   /* ── Cards ── */
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const picture = g => g.video
+    ? `<video class="auto" muted loop playsinline preload="none" poster="${esc(g.image)}" aria-label="${esc(g.title)} being played"><source src="${esc(g.video)}" type="video/mp4"></video><button class="video-btn" type="button">Play</button>`
+    : `<a href="${esc(g.link)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(g.image)}" alt="" loading="lazy"></a>`;
   const card = g => `
-    <article class="card" id="${slug(g.title)}">
-      <a class="card-img" href="${esc(g.link)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(g.image)}" alt="" width="880" height="660" loading="lazy"></a>
-      <h3>${esc(g.title)} <span>${g.year}</span></h3>
-      <p>${esc(g.blurb)}</p>
-      ${g.stat ? `<p class="card-stat">${esc(g.stat)}</p>` : ''}
-      <div class="actions">
-        <a class="link" href="${esc(g.link)}" target="_blank" rel="noopener" aria-label="${esc(g.linkLabel + ': ' + g.title)}">${esc(g.linkLabel)}</a>
-        ${g.islandCode ? `<button class="code" type="button" data-code="${esc(g.islandCode)}">${esc(g.islandCode)}</button>` : ''}
+    <article class="game" id="${slug(g.title)}" style="--game:${esc(g.bg)};--game-ink:${esc(g.ink)}">
+      <div class="game-pic">${picture(g)}</div>
+      <div class="game-text">
+        <h3>${esc(g.title)}</h3>
+        <p>${g.year}. ${esc(g.blurb)}${g.stat ? ` ${esc(g.stat)}.` : ''}</p>
+        <div class="actions">
+          <a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener" aria-label="${esc(g.linkLabel + ': ' + g.title)}">${esc(g.linkLabel)}</a>
+          ${g.islandCode ? `<button class="code" type="button" data-code="${esc(g.islandCode)}">${esc(g.islandCode)}</button>` : ''}
+        </div>
       </div>
     </article>`;
   const fill = (id, group) => { document.getElementById(id).innerHTML = GAMES.filter(g => g.group === group).map(card).join(''); };
@@ -25,7 +29,7 @@
   const now = new Date();
   document.getElementById('age').textContent = now.getFullYear() - 2008 - (now.getMonth() < 8 ? 1 : 0);
 
-  /* ── Theme (the road stays at sunset, the page switches) ── */
+  /* ── Theme (CUT UP stays at night, the page switches) ── */
   const root = document.documentElement, toggle = document.getElementById('theme-toggle');
   const label = () => {
     const light = root.dataset.theme === 'light';
@@ -76,7 +80,7 @@
   document.querySelectorAll('video.auto').forEach(v => {
     if (!motion) v.dataset.stopped = 1;
     io.observe(v);
-    const btn = v.parentElement.querySelector('.video-btn'), hit = btn || v.closest('.clip');
+    const btn = v.parentElement.querySelector('.video-btn:not(.sound-btn)'), hit = btn || v.closest('.clip');
     if (!hit) return;
     hit.addEventListener('click', () => {
       if (v.paused) { delete v.dataset.stopped; v.play().catch(() => {}); } else { v.dataset.stopped = 1; v.pause(); }

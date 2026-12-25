@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vlad Ivanov (VladDev), game developer</title>
-  <meta name="description" content="Vlad Ivanov (VladDev) builds games with AI: Claude writes the code and drives Blender and UEFN, Vlad directs. Fortnite islands played for 370K+ minutes.">
+  <meta name="description" content="Vlad Ivanov (VladDev) builds games with AI. Claude writes the code and runs Blender and UEFN, and Vlad directs. His Fortnite islands have been played for 370K+ minutes.">
   <meta property="og:title" content="VladDev: I build games">
   <meta property="og:description" content="Party games, shooters, puzzles and a driving game, built with AI workflows.">
   <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
   <link rel="icon" type="image/webp" href="assets/pfp-192.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
   <script>
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
   </script>
@@ -43,12 +43,12 @@
   <div class="hero-text">
     <img src="assets/pfp.png" alt="Cartoon portrait of Vlad looking unimpressed" width="400" height="400">
     <div>
-      <h1>I'm Vlad.<br>I build games.</h1>
-      <p>These days I build them with AI: Claude writes the code and drives the tools, I direct. Eight games out so far. The five on Fortnite have been played for <strong>371,600 minutes</strong>.</p>
+      <h1>I'm Vlad, and I&nbsp;build&nbsp;games.</h1>
+      <p>These days I build them with AI. Claude writes the code and runs the tools, and I direct it. <span class="cutup-soon">Nine games are out so far, and the five on Fortnite have</span><span class="cutup-out" hidden>Ten games are out so far, and the six on Fortnite have</span> been played for 371,600 minutes.</p>
     </div>
   </div>
   <nav class="strips" aria-label="Jump to a game">
-    <a class="strip" href="#cut-up"><img src="assets/work/hero-cutup.webp" alt="" style="object-position:49% 50%"><span>CUT UP</span></a>
+    <a class="strip" href="#cut-up"><video class="auto" muted loop playsinline preload="none" poster="assets/work/hero-cutup.webp" style="object-position:49% 50%"><source src="assets/work/cut-up-strip.mp4" type="video/mp4"></video><span>CUT UP</span></a>
     <a class="strip" href="#would-you-rather"><video class="auto" muted loop playsinline preload="none" poster="assets/work/wyr-poster.webp"><source src="assets/work/wyr.mp4" type="video/mp4"></video><span>Would You Rather</span></a>
     <a class="strip" href="#squid-loop"><img src="assets/work/hero-squid.webp" alt="" style="object-position:50% 50%"><span>Squid Loop</span></a>
     <a class="strip" href="#instant-1v1-boxfights"><img src="assets/work/hero-boxfights.webp" alt="" style="object-position:62% 50%"><span>1v1 Boxfights</span></a>
@@ -58,66 +58,97 @@
 </header>
 
 <main>
-  <!-- ── CUT UP: the drivable road (js/drive.js) ──────────────── -->
+  <!-- ── CUT UP: trailer, near misses, garage, how it's built, play (js/garage.js) ── -->
+  <!-- .cutup-soon shows now. .cutup-out shows once CUT_UP_CODE is filled in, at the top of js/garage.js -->
   <section class="cutup" id="cut-up">
-    <div class="stage" id="stage" data-mode="cruise">
-      <canvas class="road" id="road" tabindex="-1" aria-label="A sunset highway with traffic. Press Drive to play."></canvas>
-      <div class="stage-text">
+    <!-- the trailer starts silent, the Sound button turns the music on -->
+    <div class="open">
+      <video class="auto" id="trailer" muted loop playsinline preload="none" poster="assets/work/cut-up-trailer.webp" width="1280" height="720" aria-label="CUT UP trailer: a purple coupe with pink underglow races through night traffic and a tunnel, then squeezes between a pickup and a van"><source src="assets/work/cut-up-trailer.mp4" type="video/mp4"></video>
+      <div class="open-text">
         <h2><img src="assets/work/cut-up-logo.webp" alt="CUT UP" width="960" height="359"></h2>
-        <p>My next game. Weave through traffic, chain near misses for cash, climb the ranks. Coming to Fortnite this week. Try a small version here.</p>
-        <div class="stage-actions">
-          <button class="sign" id="drive" type="button">Drive</button>
-          <fieldset class="cars">
-            <legend class="sr">Pick a car</legend>
-            <label><input type="radio" name="car" value="violet" checked><span style="--c:#4a2fb0"></span><b class="sr">Violet</b></label>
-            <label><input type="radio" name="car" value="lime"><span style="--c:#8fc03a"></span><b class="sr">Lime</b></label>
-            <label><input type="radio" name="car" value="orange"><span style="--c:#e0602c"></span><b class="sr">Orange</b></label>
-          </fieldset>
+        <p><span class="cutup-soon">My next game, coming soon to Fortnite.</span><span class="cutup-out" hidden>My new game on Fortnite.</span> You drive fast through traffic and get paid for almost hitting it.</p>
+        <div class="actions cutup-out" hidden>
+          <a class="btn btn--big cutup-link" href="https://www.fortnite.com/@vladdev" target="_blank" rel="noopener">Play on Fortnite</a>
+          <button class="code" type="button"></button>
         </div>
       </div>
-  <!-- shown while driving -->
-  <div class="hud">
-    <div class="hud-cash"><span id="hud-cash">$0</span><em id="hud-combo"></em></div>
-    <div class="hud-speed"><span id="hud-speed">0</span> mph</div>
-    <button class="hud-quit" id="quit" type="button">Quit</button>
-    <p class="hud-help"><span class="for-keys">Arrow keys or WASD. Pass close for cash.</span><span class="for-touch">Hold left or right to steer. Pass close for cash.</span></p>
-  </div>
-
-  <!-- shown after a crash -->
-  <div class="over" role="status">
-    <p class="over-cash" id="over-cash">$0</p>
-    <p id="over-best"></p>
-    <div class="over-actions">
-      <button class="sign" id="again" type="button">Drive again</button>
-      <a class="plain follow-x" href="https://x.com/VladDev_" target="_blank" rel="noopener">Follow on X for launch</a>
-      <button class="plain" id="quit2" type="button">Stop driving</button>
-    </div>
-  </div>
+      <div class="open-controls">
+        <button class="video-btn sound-btn" id="trailer-sound" type="button">Sound on</button>
+        <button class="video-btn" type="button">Play</button>
+      </div>
     </div>
 
-    <!-- real gameplay -->
-    <div class="gameplay">
-      <h3>The real game, in Fortnite</h3>
+    <!-- the scoring rule, drawn to scale -->
+    <div class="wrap beat">
+      <h3>Closer pays more</h3>
+      <p>A pass counts from 2 metres away. Under 90 cm it pays double, and under 40 cm it pays triple. Drag the car and see how close that is.</p>
+    </div>
+    <div class="near" id="near" data-tier="near">
+      <div class="near-scene">
+        <canvas id="near-view" width="1600" height="762" role="img" aria-label="A purple coupe and a white van side by side in a wet tunnel at night, seen from the front"></canvas>
+        <div class="near-line" aria-hidden="true"><span id="near-cm"></span></div>
+        <div class="near-hud" aria-hidden="true"><b id="near-word">Near miss</b><span id="near-pay">+30</span></div>
+      </div>
+      <div class="wrap">
+        <input id="near-gap" type="range" min="0" max="240" step="5" value="130" aria-label="How close the car passes the van">
+        <p class="near-note">To scale, at 250 km/h.</p>
+      </div>
+    </div>
+    <div class="wrap play">
       <div class="film">
         <video class="auto" muted loop playsinline preload="none" poster="assets/work/cut-up-gameplay.webp" width="1280" height="720" aria-label="CUT UP gameplay: a white car with blue underglow weaves through highway traffic on a rainy night, seen from behind and from the driver&#39;s seat, chaining near misses for cash"><source src="assets/work/cut-up-gameplay.mp4" type="video/mp4"></video>
         <button class="video-btn" type="button">Play</button>
       </div>
-      <!-- after launch: change both "follow-x" links to the Fortnite page -->
-      <p class="next"><a class="btn btn--big follow-x" href="https://x.com/VladDev_" target="_blank" rel="noopener">Follow on X for launch</a></p>
+      <p>Passes in a row multiply the pay, up to 5x. This clip gets to 44 in a row. If you hit something the run is over, but you keep the cash.</p>
     </div>
 
-    <div class="compare" id="compare" style="--cut:50%">
-      <img src="assets/work/car-paint.webp" alt="Violet coupe from CUT UP, finished model" width="1439" height="714">
-      <img class="compare-wire" src="assets/work/car-wire.webp" alt="The same car as a wireframe" width="1439" height="714">
-      <div class="compare-line" aria-hidden="true"></div>
-      <input type="range" min="0" max="100" value="50" aria-label="Slide between wireframe and finished car">
+    <!-- the cars, from js/garage.js -->
+    <div class="garage" id="garage">
+      <div class="wrap">
+        <div class="beat">
+          <h3>Spend it on cars</h3>
+          <p>There are 11. You start with the Hot Hatch and save up for the rest. Cash also buys upgrades, and there are quests, ranks and a radio in the car.</p>
+        </div>
+      </div>
+      <img class="garage-show" id="garage-car" src="assets/work/garage/ct.webp" alt="Hot Hatch" width="1920" height="900" loading="lazy">
+      <div class="wrap">
+        <div class="garage-info" aria-live="polite">
+          <h4 id="garage-name">Hot Hatch</h4>
+          <dl>
+            <div><dt>Price</dt><dd id="garage-price">Free</dd></div>
+            <div><dt>Level</dt><dd id="garage-level">1</dd></div>
+            <div><dt>0 to 100</dt><dd id="garage-to100">5.5 s</dd></div>
+            <div><dt>Top speed</dt><dd id="garage-top">240 km/h</dd></div>
+          </dl>
+        </div>
+        <fieldset class="garage-list" id="garage-list"><legend class="sr">Pick a car</legend></fieldset>
+      </div>
     </div>
-    <div class="wrap">
-      <p class="compare-note">Drag across the car. It's the violet one from the drive above.</p>
-      <div class="facts">
-        <div><h3>Cars built by AI in Blender</h3><p>There are 11 to drive, each with its own interior and working lights. <a href="#modeling">See how they get made</a>.</p></div>
-        <div><h3>Its own driving physics</h3><p>Custom vehicle code in Verse, written by Claude and tuned with me for weaving at speed.</p></div>
-        <div><h3>A reason to risk it</h3><p>Near misses pay cash. Cash buys cars and upgrades. Quests, ranks and an in-car radio fill the drive.</p></div>
+
+    <!-- how it's built -->
+    <div class="wrap under">
+      <div class="beat">
+        <h3>Under the paint</h3>
+        <p>AI built every car in Blender, each with its own interior and working lights (<a href="#modeling">here's how</a>). The driving runs on custom vehicle code in Verse, which Claude wrote and tuned with me for weaving at speed.</p>
+      </div>
+      <div class="compare" id="compare" style="--cut:50%">
+        <img src="assets/work/car-paint.webp" alt="Midnight Coupe from CUT UP, finished model" width="1439" height="714">
+        <img class="compare-wire" src="assets/work/car-wire.webp" alt="The same car as a wireframe" width="1439" height="714">
+        <div class="compare-line" aria-hidden="true"></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Slide between wireframe and finished car">
+      </div>
+    </div>
+
+    <!-- last thing you see: the code, or where to follow until there is one -->
+    <div class="end">
+      <img src="assets/work/cut-up-end.webp" alt="" width="1920" height="1080" loading="lazy">
+      <div class="wrap cutup-soon">
+        <a class="btn btn--big" href="https://x.com/VladDev_" target="_blank" rel="noopener">Follow on X for launch</a>
+      </div>
+      <div class="wrap cutup-out" hidden>
+        <p>Search this code in Fortnite</p>
+        <button class="code end-code" type="button"></button>
+        <a class="btn btn--big cutup-link" href="https://www.fortnite.com/@vladdev" target="_blank" rel="noopener">Play on Fortnite</a>
       </div>
     </div>
   </section>
@@ -132,10 +163,7 @@
       <div class="wyr-text">
         <h2>Would You Rather</h2>
         <p>Stand on the answer you'd pick, then fight the other side in a random minigame. There are 13 of them, with more on the way.</p>
-        <dl class="stats">
-          <div><dt>players at once</dt><dd>280</dd></div>
-          <div><dt>minutes played</dt><dd>179.3K</dd></div>
-        </dl>
+        <p>At its peak it had 280 players at once, and it's been played for 179.3K minutes.</p>
         <div class="actions">
           <a class="btn" href="https://www.fortnite.com/@vladdev/8421-8116-8269" target="_blank" rel="noopener">Play on Fortnite</a>
           <button class="code" type="button" data-code="8421-8116-8269">8421-8116-8269</button>
@@ -147,10 +175,8 @@
   <!-- ── AI workflow ──────────────────────────────────────────── -->
   <section class="ai" id="ai">
     <div class="wrap">
-      <div class="ai-head">
-        <h2>AI builds it. I decide what's good.</h2>
-        <p>Claude writes the code, builds the props and runs the tests. I pick the ideas, play the result, and cut what isn't fun.</p>
-      </div>
+      <h2>How I make games with Claude</h2>
+      <p class="lead">Claude writes the code, builds the props and runs the tests. I pick the ideas, play what comes out and cut whatever isn't fun.</p>
 
       <div class="map" role="group" aria-label="How the setup connects: I give Claude Code ideas, Claude works in UEFN, Blender, ChatGPT and Strudel, that makes the game, and I play it and feed back">
         <div class="node me"><h3>Me</h3><p>Ideas, taste, final say</p></div>
@@ -169,38 +195,30 @@
       </div>
       <p class="map-note">The bridge is about 3,400 lines of Python that let Claude work inside the live Fortnite editor. Its Blender sync started from <a href="https://github.com/KiKoZl1" target="_blank" rel="noopener">BlenderBridge by KiKoZl</a>.</p>
 
-      <h3 class="sub" id="modeling">3D: teaching Claude to model a car</h3>
-      <p class="intro">Claude can't eyeball a shape, so I spent a lot of time building a process where it measures. Each car is a script that Claude checks against the reference in centimetres, fixes and runs again. Click through one:</p>
+      <h3 class="sub" id="modeling">Teaching Claude to model a car</h3>
+      <p class="intro">Claude can't eyeball a shape, so I spent a lot of time building a process where it measures instead. Each car is a script. Claude runs it, checks the result against the reference in centimetres, then fixes the script and runs it again. Here are the steps for the violet one.</p>
       <div class="build" id="build">
         <div class="build-tabs" role="group" aria-label="Build step"><button type="button" data-i="0" aria-pressed="true">Reference</button><button type="button" data-i="1" aria-pressed="false">Shape</button><button type="button" data-i="2" aria-pressed="false">Outline check</button><button type="button" data-i="3" aria-pressed="false">Heatmap</button><button type="button" data-i="4" aria-pressed="false">Reflections</button><button type="button" data-i="5" aria-pressed="false">Finished</button></div>
         <div class="build-view"><img src="assets/work/build/ref.webp" alt="Blue reference picture of a boxy coupe" width="1200" height="800" loading="lazy"><img src="assets/work/build/clay.webp" alt="Grey clay model of the same car" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/outline.webp" alt="Green overlay of model and reference with red and blue edges" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/heat.webp" alt="Model coloured red and blue by how far off the surface is" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/zebra.webp" alt="Model with black and white striped reflections" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/done.webp" alt="Finished violet car" width="1200" height="800" loading="lazy" hidden></div>
-        <div class="build-cap" aria-live="polite"><p>An AI picture sets the target. There is one for every angle.</p><p hidden>Claude scripts the bare body. I have to approve it here before anything else gets built.</p><p hidden>The model laid over the reference. Red is missing, blue sticks out too far.</p><p hidden>The surface compared with a rough AI-made 3D guide. Red has to grow, blue has to shrink.</p><p hidden>Striped reflections show dents and waves that plain paint hides.</p><p hidden>Paint, lamps, wheels and interior. I approve it once more, then Claude puts it in the game.</p></div>
+        <div class="build-cap" aria-live="polite"><p>The target is an AI picture. There is one for every angle.</p><p hidden>Claude scripts the bare body. I have to approve it here before anything else gets built.</p><p hidden>The model laid over the reference. Where it's red, something is missing. Where it's blue, the model sticks out too far.</p><p hidden>The surface compared with a rough AI-made 3D guide. The red parts have to grow and the blue parts have to shrink.</p><p hidden>Striped reflections show dents and waves that plain paint hides.</p><p hidden>Paint, lamps, wheels and interior. I approve it once more, then Claude puts it in the game.</p></div>
       </div>
-      <p class="intro">That one took an afternoon, from picture to game. All 11 CUT UP cars were made this way, with Claude in Blender:</p>
+      <p class="intro">That car took an afternoon to get from picture to game. All 11 cars in CUT UP were made this way.</p>
       <div class="lineup" role="img" aria-label="All 11 CUT UP cars, from a yellow grand tourer and a boxy off-roader to a bronze ducktail coupe"><img src="assets/work/cars/01.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/02.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/03.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/05.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/06.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/07.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/08.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/09.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/11.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/12.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/13.webp" alt="" width="400" height="236" loading="lazy"></div>
 
-      <h3 class="sub">Would You Rather: 13 minigames shipped, 4 cut</h3>
-      <p class="intro">Claude pitches ideas and I pick one. Claude builds it, bots stress test it, then friends and I play it. It ships, changes or goes.</p>
+      <h3 class="sub">Picking minigames for Would You Rather</h3>
+      <p class="intro">Claude pitches ideas and I pick one. Claude builds it and stress tests it with bots, then I play it with friends and decide if it stays. So far 13 have made it in. These are four of them.</p>
       <div class="clips">
         <button class="clip" type="button" aria-label="Play or pause the Hex Drop clip"><video class="auto" muted loop playsinline preload="none" poster="assets/work/clips/hex-drop.webp" width="560" height="350"><source src="assets/work/clips/hex-drop.mp4" type="video/mp4"></video><span>Hex Drop</span></button>
         <button class="clip" type="button" aria-label="Play or pause the Spin Platform clip"><video class="auto" muted loop playsinline preload="none" poster="assets/work/clips/spin-platform.webp" width="560" height="350"><source src="assets/work/clips/spin-platform.mp4" type="video/mp4"></video><span>Spin Platform</span></button>
         <button class="clip" type="button" aria-label="Play or pause the Paint Wars clip"><video class="auto" muted loop playsinline preload="none" poster="assets/work/clips/paint-wars.webp" width="560" height="350"><source src="assets/work/clips/paint-wars.mp4" type="video/mp4"></video><span>Paint Wars</span></button>
         <button class="clip" type="button" aria-label="Play or pause the Crown Ball clip"><video class="auto" muted loop playsinline preload="none" poster="assets/work/clips/crown-ball.webp" width="560" height="350"><source src="assets/work/clips/crown-ball.mp4" type="video/mp4"></video><span>Crown Ball</span></button>
       </div>
-      <div class="cut-box">
-        <h4>The four I cut</h4>
-        <dl class="cuts">
-          <div><dt>Maze</dt><dd>Felt like a puzzle level, not a game show.</dd></div>
-          <div><dt>King of the Crown</dt><dd>Boring with only a few players.</dd></div>
-          <div><dt>Block Party</dt><dd>Moving walls never pushed players cleanly.</dd></div>
-          <div><dt>Pig Scramble</dt><dd>Unfair for the smaller team. Rebuilt as Pig Stampede.</dd></div>
-        </dl>
-      </div>
+      <p class="intro">I cut four others. Maze felt more like a puzzle level than a game show. King of the Crown was boring with only a few players. In Block Party the moving walls never pushed players cleanly. Pig Scramble was unfair for the smaller team, so it got rebuilt as Pig Stampede.</p>
 
       <div class="split">
       <div>
-      <h3 class="sub">Music: Claude can't hear, so I listen</h3>
-      <p class="intro">My music skill has Claude write songs as code, then mix and master them by measuring the sound. I say how it feels. This is NEON TIDE, the CUT UP lobby song and my favorite so far.</p>
+      <h3 class="sub">Making the music</h3>
+      <p class="intro">Claude can't hear. My music skill has it write songs as code, then mix and master them by measuring the sound, and I listen and tell it how it feels. This is NEON TIDE, the CUT UP lobby song and my favorite so far.</p>
       </div>
       <div class="player">
         <div class="player-top">
@@ -215,29 +233,18 @@
       </div>
       </div>
 
-      <div class="split">
-      <div>
-      <h3 class="sub">It remembers what went wrong</h3>
-      <p class="intro">AI-generated car meshes looked great from far away and terrible up close. So the car skill now bans them as bodies, and no chat has to relearn it. The violet car was built with that rule the next day.</p>
-        <p class="ai-site">This site was built the same way.</p>
-      </div>
-      <dl class="totals">
-        <div><dt>lines of Verse in two games</dt><dd>41,000</dd></div>
-        <div><dt>saved notes across both games</dt><dd>200+</dd></div>
-        <div><dt>skill files Claude works from</dt><dd>16</dd></div>
-      </dl>
-      </div>
+      <h3 class="sub">Writing down what went wrong</h3>
+      <p class="intro">AI-generated car meshes looked great from far away and terrible up close, so the car skill now bans them as bodies and no new chat has to learn that again. The violet car was built with that rule the next day.</p>
+      <p class="intro">Across the two games that's 200+ saved notes and 41,000 lines of Verse. I built this site with Claude the same way.</p>
     </div>
   </section>
 
   <!-- ── Everything else (from js/games.js) ───────────────────── -->
   <section class="more" id="games">
-    <div class="wrap">
-      <h2>More on Fortnite</h2>
-      <div class="grid grid--four" id="grid-fortnite"></div>
-      <h2 class="older-title">Before Fortnite</h2>
-      <div class="grid grid--small" id="grid-older"></div>
-    </div>
+    <h2 class="wrap">More on Fortnite</h2>
+    <div class="wall" id="grid-fortnite"></div>
+    <h2 class="wrap">Before Fortnite</h2>
+    <div class="bands" id="grid-older"></div>
   </section>
 
   <!-- ── About ────────────────────────────────────────────────── -->
@@ -247,7 +254,7 @@
       <div>
         <p>I'm Vlad Ivanov, <span id="age">18</span>, a computer science freshman at Cal Poly Pomona. I started writing code at seven and put out my first game in 2018, a brick shooter in pure Python.</p>
         <p>Back then I wrote every line myself, first in Python, then in Unity. Now I work in UEFN with AI doing most of the building, and I spend my time on what the game should be and whether it's any good.</p>
-        <p>When I'm not building games, I'm playing them, out hiking, or listening to music.</p>
+        <p>Outside of that I play games, hike and listen to music.</p>
       </div>
     </div>
   </section>
@@ -255,15 +262,15 @@
 
 <footer class="follow" id="follow">
   <div class="wrap">
-    <h2>Follow the work</h2>
-    <div class="follow-links">
-      <a class="btn btn--big" href="https://x.com/VladDev_" target="_blank" rel="noopener">X</a>
-      <a class="btn btn--big" href="https://www.tiktok.com/@vlad__dev" target="_blank" rel="noopener">TikTok</a>
-      <a class="btn btn--big" href="https://www.fortnite.com/@vladdev" target="_blank" rel="noopener">Fortnite</a>
-      <a class="btn btn--big" href="https://github.com/vlad94568" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn btn--big" href="https://vlad94568.itch.io/" target="_blank" rel="noopener">itch.io</a>
-      <a class="btn btn--big" href="https://www.linkedin.com/in/vlad-ivanov25/" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
+    <h2>Where to find me</h2>
+    <ul class="follow-links">
+      <li><a href="https://x.com/VladDev_" target="_blank" rel="noopener">X</a> @VladDev_</li>
+      <li><a href="https://www.tiktok.com/@vlad__dev" target="_blank" rel="noopener">TikTok</a> @vlad__dev</li>
+      <li><a href="https://www.fortnite.com/@vladdev" target="_blank" rel="noopener">Fortnite</a> @vladdev</li>
+      <li><a href="https://github.com/vlad94568" target="_blank" rel="noopener">GitHub</a> vlad94568</li>
+      <li><a href="https://vlad94568.itch.io/" target="_blank" rel="noopener">itch.io</a> vlad94568</li>
+      <li><a href="https://www.linkedin.com/in/vlad-ivanov25/" target="_blank" rel="noopener">LinkedIn</a> vlad-ivanov25</li>
+    </ul>
     <p class="base"><span>© 2026 Vlad Ivanov</span><a href="#top">Back to top</a></p>
   </div>
 </footer>
@@ -271,6 +278,6 @@
 <script src="js/games.js"></script>
 <script src="js/main.js"></script>
 <script src="js/music.js"></script>
-<script src="js/drive.js"></script>
+<script src="js/garage.js"></script>
 </body>
 </html>

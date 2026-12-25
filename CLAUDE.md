@@ -20,21 +20,22 @@ This repo is public, so never put private details here (exact birthday, address,
 | File | What it holds |
 |---|---|
 | `index.html` | All sections and most of the text |
-| `js/games.js` | The two card grids ("More on Fortnite", "Before Fortnite"). Field guide at the top of the file |
-| `js/drive.js` | The drivable road in the CUT UP section. Tuning numbers at the top |
+| `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own colour. Field guide at the top of the file |
+| `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, the near-miss demo, trailer sound. Numbers come from the game's own files |
+| `js/drive.js` | The old drivable road. Not loaded by the site since the CUT UP redesign |
 | `js/music.js` | The NEON TIDE player; the lanes are measured loudness per instrument |
 | `js/main.js` | Cards, theme button, copy buttons, car slider, build steps, video autoplay |
 | `css/style.css` | All styles. Theme colours are the variables at the top |
 | `assets/work/` | Pictures and videos in use. `og.jpg` is the link preview (1200x630) |
-| `assets/drive/` | Car sprites for the road, loaded by name from `drive.js`, so a text search won't find them |
+| `assets/drive/` | Car sprites for the old road (`drive.js`), not loaded now. Don't delete without asking |
 | `assets/screenshots/`, `assets/thumbnails/` | Old originals, not loaded by the site. Don't delete without asking |
 
 Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnite, Before Fortnite, About, Follow.
 
 ## Look and tone
 
-- The site is about the developer, not one game. Base look: peach and dark ink, from the avatar. **Racing styling (sunset,
-  road, green signs) stays inside `#cut-up`.** Each big game section brings its own colours.
+- The site is about the developer, not one game. Base look: peach and dark ink, from the avatar. **Racing styling (night
+  road, HUD green, Anton lettering) stays inside `#cut-up`**, which is dark in both themes. Each big game section brings its own colours.
 - The first screen stays simple. Vlad removed a "play" button from it.
 - Text sounds like a person: short, specific, first person. No hype and no filler.
 - **AI is shown proudly and honestly.** Current work is built with Claude and Vlad directs. Never write "by hand" or "I coded
@@ -51,23 +52,21 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
 - `og:` and `twitter:` tags need full `https://` addresses, or link previews break.
 
 To preview: `python -m http.server 8765 --bind 127.0.0.1`, then open http://localhost:8765. That server can't seek in audio
-or video; `music.js` has a fallback, and GitHub Pages is fine. Hidden browser tabs slow the road down, so don't judge its smoothness there.
+or video; `music.js` has a fallback, and GitHub Pages is fine.
 
 **Game recordings:** Fortnite footage shows his username, long account and session IDs, ping and FPS along the top.
 Remove all of it before a clip or screenshot goes on the site. Raw footage, Blender files and music projects are on his PC, not here.
 
 ## Common jobs
 
-**CUT UP launches** (needs the island code):
-1. In `#cut-up`, change "My next game" and "Coming to Fortnite this week".
-2. Point both `follow-x` links at the Fortnite page and change their text to "Play on Fortnite". Add the island code with a
-   `class="code" data-code="..."` button like the one in Would You Rather.
-3. First screen: "Eight games" becomes nine, "The five on Fortnite" becomes six.
+**CUT UP launches** (needs the official island code): put it in `CUT_UP_CODE` at the top of `js/garage.js`. That shows the
+play buttons and the code, and changes "coming soon" and the game counts. Until then nothing on the site may say CUT UP is out.
+After launch, make the `.cutup-out` text permanent, remove `.cutup-soon`, and delete this job.
 
 **Update play stats:** source is https://fortnite.gg/creator/vladdev. The numbers appear in the first screen (total minutes),
 the page description at the top of `index.html`, the Would You Rather section, and `js/games.js` (update the "checked" date there).
 "Players at once" means the all-time peak. If the site can't be reached, say so and change nothing.
 
-**Add a game:** add an entry to `js/games.js` with a 4:3 picture in `assets/work/`, then update the game counts on the first screen.
+**Add a game:** add an entry to `js/games.js` with a picture in `assets/work/games/` and its own `bg` and `ink` colours, then update the game counts on the first screen.
 
-**Links used on the site:** X `@VladDev_`, Fortnite `@vladdev`, GitHub and itch.io `vlad94568`, LinkedIn `vlad-ivanov25`.
+**Links used on the site:** X `@VladDev_`, Fortnite `@vladdev`, GitHub and itch.io `vlad94568`, LinkedIn `vlad-ivanov25`, TikTok `@vlad__dev` (https://www.tiktok.com/@vlad__dev).
