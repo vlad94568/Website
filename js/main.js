@@ -1,4 +1,4 @@
-/* Page behaviour: game cards, theme, copy buttons, video, car slider */
+/* Page behaviour: game cards, colour, theme, copy buttons, video, car slider */
 (function () {
   'use strict';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -24,12 +24,19 @@
   fill('grid-fortnite', 'fortnite');
   fill('grid-older', 'older');
 
+  /* ── Colour: a game is black and white until it crosses the middle of the
+     screen. With a mouse, pointing at it does the same (style.css) ── */
+  const spot = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)),
+    { rootMargin: '-46% 0px -46% 0px' });
+  const touch = matchMedia('(hover: none)').matches;
+  document.querySelectorAll(touch ? '.strip, .clip, .game' : '.bands .game').forEach(el => spot.observe(el));
+
   /* ── Age: updates itself. Rounded to the start of the next month so the
      exact birthday isn't published in the source. ── */
   const now = new Date();
   document.getElementById('age').textContent = now.getFullYear() - 2008 - (now.getMonth() < 8 ? 1 : 0);
 
-  /* ── Theme (CUT UP stays at night, the page switches) ── */
+  /* ── Theme (Day is the page as a film negative, CUT UP stays at night) ── */
   const root = document.documentElement, toggle = document.getElementById('theme-toggle');
   const label = () => {
     const light = root.dataset.theme === 'light';
