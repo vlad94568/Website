@@ -1,46 +1,48 @@
 /* ════════════════════════════════════════════════════════════════
-   Words in, games out. Pictures and videos inside .ascii are redrawn live
-   as coloured text, and the text turns back into the real picture when you
-   reach it. That is how the games get made, so it is the look of the site.
+   The first screen: words become a game. It is the only place on the
+   site that uses text pictures, because it shows how the games get made.
 
-   How it works: the picture is cut into cells the size of one character.
-   In every cell six spots are measured and compared with the shape of all
-   95 keyboard characters, and the best match is drawn in the cell's colour.
+   From left to right one picture goes through three stages:
+     words     the game's own description, read from further down this page
+     picture   the same grid of characters, now drawing the game
+     game      the real footage
+   The visitor moves the edge with the mouse or a finger. The names under it
+   (.hero-games) each bring up their game, and it moves on by itself.
+
+   Each .hero-games link: data-say = where its words are on this page,
+   data-focus = the part of the picture to keep in view (x y, in %),
+   data-gain = brightness before matching. The pictures sit in .scene,
+   in the same order.
+
+   How the picture is drawn: it is cut into cells the size of one character,
+   six spots are measured in every cell and compared with the shape of all 95
+   keyboard characters, and the best match is drawn in the cell's colour.
    (Method: https://alexharri.com/blog/ascii-rendering). It runs on the
-   graphics card in two steps: pick the characters, then draw them.
-
-   On the .ascii element:
-     data-turn   "point"  the text opens up around the mouse or finger
-                 "whole"  the whole picture turns, on mouse, focus, or in the
-                          middle of the screen on a phone
-                 "scroll" turns as it scrolls up into view
-     data-gain   brightness before matching (night footage needs about 2)
-     data-clear  the text thins out on the left (at the bottom on a phone) and
-                 behind the menu, to keep words readable
-     data-night  always light text on this dark colour, also in Day
-   Without WebGL the plain pictures show.
+   graphics card in two steps: pick the characters, then draw.
+   Without WebGL the plain first picture shows.
    ════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  const holders = [...document.querySelectorAll('.ascii')];
-  const sheet = document.createElement('canvas');
-  const gl = sheet.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  if (!gl || !holders.length) return;
+  const hero = document.querySelector('.hero'), scene = hero.querySelector('.scene'), canvas = scene.querySelector('canvas');
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false });
+  if (!gl) return;
 
   const FIRST = 32, COUNT = 95, PER_ROW = 16, ROWS = 6;
   // the six spots in a cell, x and y from the top left, and how wide each one looks
   const SPOTS = [[.30, .20], [.70, .15], [.30, .52], [.70, .48], [.30, .85], [.70, .80]], WIDE = .25;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const touch = matchMedia('(hover: none)').matches;
+  const STAY = 7000; // how long a game stays, in milliseconds
 
   /* ── Graphics card programs ── */
   const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-  const PICK = `precision highp float;
-    uniform sampler2D src, shapes; uniform vec2 grid; uniform vec4 crop; uniform float gain, day; uniform vec4 clear;
-    float keep(vec2 u){ return (clear.x > 0. ? smoothstep(clear.y, clear.z, u.x) : clear.x < 0. ? 1. - smoothstep(clear.y, clear.z, u.y) : 1.) * (clear.w > 0. ? smoothstep(clear.w * .45, clear.w, u.y) : 1.); }
-    vec3 at(vec2 c){ return texture2D(src, crop.xy + clamp(c / grid, 0., 1.) * crop.zw).rgb; }
+  // where a point on the screen falls in the picture
+  const PLACE = `uniform sampler2D src; uniform vec4 box, crop; uniform vec2 size;
+    vec2 uv(vec2 px){ return crop.xy + clamp((px - box.xy) / box.zw, 0., 1.) * crop.zw; }`;
+  const PICK = `precision highp float; ${PLACE}
+    uniform sampler2D shapes; uniform vec2 cell; uniform float gain, day;
+    vec3 at(vec2 c){ return texture2D(src, uv(c * cell)).rgb; }
     /* half brightness, half strongest colour: dark blue and purple paint would vanish otherwise */
-    float lum(vec2 c){ vec3 p = at(c); float l = pow(clamp(mix(dot(p, vec3(.30, .59, .11)), max(max(p.r, p.g), p.b), .5) * gain, 0., 1.), .85); return mix(l, 1. - l, day) * keep(c / grid); }
+    float lum(vec2 c){ vec3 p = at(c); float l = pow(clamp(mix(dot(p, vec3(.30, .59, .11)), max(max(p.r, p.g), p.b), .5) * gain, 0., 1.), .85); return mix(l, 1. - l, day); }
     float spot(vec2 c){ return (lum(c) * 2. + lum(c + vec2(.16, .1)) + lum(c - vec2(.16, .1))) / 4.; }
     void main(){
       vec2 o = floor(gl_FragCoord.xy);
@@ -66,24 +68,35 @@
       vec3 c = (at(o + .5) * 2. + at(o + vec2(.25, .3)) + at(o + vec2(.75, .7))) / 4.;
       gl_FragColor = vec4(c, pick / 255.);
     }`;
-  const DRAW = `precision highp float;
-    uniform sampler2D cells, atlas; uniform vec2 grid, cell, size, point; uniform vec3 paper, ink; uniform float gain, day, radius, whole; uniform vec4 clear;
-    float keep(vec2 u){ return (clear.x > 0. ? smoothstep(clear.y, clear.z, u.x) : clear.x < 0. ? 1. - smoothstep(clear.y, clear.z, u.y) : 1.) * (clear.w > 0. ? smoothstep(clear.w * .45, clear.w, u.y) : 1.); }
+  const DRAW = `precision highp float; ${PLACE}
+    uniform sampler2D cells, atlas, words; uniform vec2 grid, cell; uniform vec3 paper, text; uniform float gain, day, toPicture, toGame, shade;
     float hash(vec2 v){ return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
+    float glyph(float n, vec2 in_){ vec2 g = vec2(mod(n, ${PER_ROW}.), floor(n / ${PER_ROW}.)); return texture2D(atlas, (g * cell + floor(in_) + .5) / (vec2(${PER_ROW}., ${ROWS}.) * cell)).a; }
     void main(){
       vec2 px = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), o = floor(px / cell), in_ = px - o * cell;
+      /* words.r = which character, words.a = 0 where the headline sits */
+      vec4 w = texture2D(words, (o + .5) / grid);
+      float x = (o.x + .5) / grid.x, loose = hash(o) - .5;
+      float free = w.a * smoothstep(shade * .5, shade, px.y);
       vec4 c = texture2D(cells, (o + .5) / grid);
-      float k = keep((o + .5) / grid);
-      float open = max(whole, (1. - smoothstep(radius * .45, radius, distance((o + .5) * cell, point))) * step(.5, radius) * k);
-      if (open > hash(o) * .97 + .015) { gl_FragColor = vec4(0.); return; }
-      float n = floor(c.a * 255. + .5);
-      vec2 g = vec2(mod(n, ${PER_ROW}.), floor(n / ${PER_ROW}.));
-      float t = texture2D(atlas, (g * cell + floor(in_) + .5) / (vec2(${PER_ROW}., ${ROWS}.) * cell)).a;
-      vec3 hue = c.rgb * gain; hue = clamp(mix(vec3(dot(hue, vec3(.30, .59, .11))), hue, 1.45), 0., 1.); float top = max(max(hue.r, hue.g), hue.b) + .001;
-      /* night: glowing text on a dim wash of its own colour. day: dark ink on paper */
-      vec3 lit = mix(hue, hue / top, .45) * 1.12, dim = mix(paper, hue, .20 * k);
-      vec3 dark = mix(ink, hue * .55, .55), pale = mix(paper, hue, .26 * k);
-      gl_FragColor = vec4(mix(mix(dim, lit, t), mix(pale, dark, t), day), 1.);
+      vec3 hue = c.rgb * gain; hue = clamp(mix(vec3(dot(hue, vec3(.30, .59, .11))), hue, 1.4), 0., 1.); float top = max(max(hue.r, hue.g), hue.b) + .001;
+      vec3 col;
+      if (x + loose * .035 > toGame) {
+        col = texture2D(src, uv(px)).rgb;
+        col = mix(paper, col, free);
+      } else if (x + loose * .05 > toPicture) {
+        float t = glyph(floor(c.a * 255. + .5), in_);
+        /* night: bright text on a dim wash of its own colour. day: dark ink on paper */
+        vec3 lit = mix(hue, hue / top, .5) * 1.12, dim = mix(paper, hue, .16);
+        vec3 dark = mix(text, hue * .5, .55), pale = mix(paper, hue, .22);
+        col = mix(paper, mix(mix(dim, lit, t), mix(pale, dark, t), day), free);
+      } else {
+        /* the words pick up the game's colours just before they turn into the picture */
+        float warm = smoothstep(toPicture - .17, toPicture, x) * step(box.x, px.x);
+        vec3 plain = mix(paper, text, mix(.36, .5, day)), tint = mix(mix(hue, hue / top, .35), mix(text, hue * .6, .6), day);
+        col = mix(mix(paper, hue, .14 * warm * free), mix(plain, tint, warm), glyph(floor(w.r * 255. + .5), in_) * free);
+      }
+      gl_FragColor = vec4(col, 1.);
     }`;
   function program(frag) {
     const p = gl.createProgram();
@@ -106,24 +119,25 @@
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
     return t;
   }
-  const use = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
-  const atlas = texture(gl.NEAREST), shapes = texture(gl.NEAREST), cells = texture(gl.NEAREST), frame = gl.createFramebuffer();
+  const put = (unit, t, ...image) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); if (image.length) gl.texImage2D(gl.TEXTURE_2D, 0, ...image); };
+  const atlas = texture(gl.NEAREST), shapes = texture(gl.NEAREST), cells = texture(gl.NEAREST), words = texture(gl.NEAREST), frame = gl.createFramebuffer();
 
   /* ── The characters: drawn once, then measured at the six spots ── */
-  let cw, ch; // one character, in screen pixels
+  const dpr = () => Math.min(devicePixelRatio || 1, 2);
+  const upright = () => innerWidth < 700;
+  let cw, ch, cols, rows; // one character in screen pixels, and how many fit
   function characters() {
-    const dpr = Math.min(devicePixelRatio || 1, 2), small = innerWidth < 700;
-    cw = Math.round((small ? 5 : 6) * dpr); ch = Math.round((small ? 8 : 10) * dpr);
+    cw = Math.round((upright() ? 6 : 8) * dpr()); ch = Math.round((upright() ? 10 : 14) * dpr());
     const c = document.createElement('canvas'); c.width = cw * PER_ROW; c.height = ch * ROWS;
     const pen = c.getContext('2d', { willReadFrequently: true }), face = '"Overpass Mono", Consolas, Menlo, monospace';
     pen.font = `700 100px ${face}`;
-    pen.font = `700 ${cw / pen.measureText('M').width * 100 * 1.12}px ${face}`;
+    pen.font = `700 ${cw / pen.measureText('M').width * 100 * 1.06}px ${face}`;
     pen.textAlign = 'center'; pen.textBaseline = 'alphabetic'; pen.fillStyle = '#fff';
     const v = [];
     for (let i = 0; i < COUNT; i++) {
       const x = i % PER_ROW * cw, y = Math.floor(i / PER_ROW) * ch;
       pen.save(); pen.beginPath(); pen.rect(x, y, cw, ch); pen.clip();
-      pen.fillText(String.fromCharCode(FIRST + i), x + cw / 2, y + ch * .8); pen.restore();
+      pen.fillText(String.fromCharCode(FIRST + i), x + cw / 2, y + ch * .77); pen.restore();
       const a = pen.getImageData(x, y, cw, ch).data;
       v.push(SPOTS.map(([sx, sy]) => {
         let sum = 0, n = 0;
@@ -137,122 +151,156 @@
     const most = SPOTS.map((_, k) => Math.max(...v.map(s => s[k])));
     const d = new Uint8Array(COUNT * 2 * 4);
     v.forEach((s, i) => s.forEach((n, k) => { d[((k > 2 ? COUNT : 0) + i) * 4 + k % 3] = n / most[k] * 255; }));
-    use(1, shapes); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, COUNT, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
-    use(2, atlas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    put(1, shapes, gl.RGBA, COUNT, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+    put(2, atlas, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
   }
 
-  /* ── The pictures ── */
-  const items = holders.map(el => {
-    const media = el.querySelector('video, img'), canvas = document.createElement('canvas');
-    canvas.setAttribute('aria-hidden', 'true'); media.after(canvas);
-    const it = { el, media, canvas, pen: canvas.getContext('2d'), tex: texture(gl.LINEAR), still: media, seen: false, dirty: true,
-      turn: el.dataset.turn, gain: +el.dataset.gain || 1, whole: 0, goal: 0, radius: 0, reach: 0, x: 0, y: 0, tx: 0, ty: 0 };
-    if (media.tagName === 'VIDEO') { it.still = new Image(); it.still.src = media.poster; }
-    it.still.addEventListener('load', () => { it.dirty = true; });
-    return it;
+  /* ── The games ── */
+  const links = [...hero.querySelectorAll('.hero-games a')], media = [...scene.querySelectorAll('video, img')];
+  const games = links.map((link, i) => {
+    const m = media[i], g = { link, media: m, still: m, tex: texture(gl.LINEAR), fresh: true, gain: +link.dataset.gain || 1, focus: link.dataset.focus.split(' ').map(n => n / 100) };
+    if (m.tagName === 'VIDEO') { g.still = new Image(); g.still.src = m.poster; }
+    g.still.addEventListener('load', () => { g.fresh = dirty = true; });
+    return g;
   });
   const usable = m => m.tagName === 'VIDEO' ? m.readyState > 1 && m.currentTime > 0 : m.complete && m.naturalWidth;
+  // the visible text of the game's own section
+  const say = g => [...document.querySelectorAll(g.link.dataset.say)].map(p => {
+    const c = p.cloneNode(true); c.querySelectorAll('[hidden]').forEach(h => h.remove());
+    return c.textContent.trim().replace(/\s+/g, ' ').replace(/[’‘]/g, "'").replace(/[^ -~]/g, '');
+  }).join(' ');
 
-  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-  let paper, ink, day;
+  let now = 0, since = 0, dirty = true, held = false, holding = false, seen = true, paper, text, day;
+
+  /* The words, wrapped into the grid, with room left for the headline */
+  function write() {
+    const W = canvas.width, H = canvas.height;
+    cols = Math.ceil(W / cw); rows = Math.ceil(H / ch);
+    const d = new Uint8Array(cols * rows * 4), list = `${links[now].textContent}: ${say(games[now])}`.split(' ');
+    let x = 0, y = 0, n = 0;
+    while (y < rows) {
+      const word = list[n++ % list.length];
+      if (x + word.length > cols) { x = 0; y++; if (y >= rows) break; }
+      for (const l of word) { if (x < cols) d[(y * cols + x) * 4] = l.charCodeAt(0) - FIRST; x++; }
+      x++;
+    }
+    for (let i = 3; i < d.length; i += 4) d[i] = 255;
+    const base = canvas.getBoundingClientRect(), k = dpr();
+    hero.querySelectorAll('h1, .hero-text p').forEach(el => {
+      const r = document.createRange(); r.selectNodeContents(el);
+      const pad = [1.6, .6], lines = [...r.getClientRects()].filter(b => b.width), edge = (k, f) => f(...lines.map(b => b[k]));
+      if (lines.length) {
+        const b = { left: edge('left', Math.min), right: edge('right', Math.max), top: edge('top', Math.min), bottom: edge('bottom', Math.max) };
+        const x0 = Math.floor((b.left - base.left) * k / cw - pad[0]), x1 = Math.ceil((b.right - base.left) * k / cw + pad[0]);
+        const y0 = Math.floor((b.top - base.top) * k / ch - pad[1]), y1 = Math.ceil((b.bottom - base.top) * k / ch + pad[1]);
+        for (let r = Math.max(0, y0); r < Math.min(rows, y1); r++) for (let c = Math.max(0, x0); c < Math.min(cols, x1); c++) d[(r * cols + c) * 4 + 3] = 0;
+      }
+    });
+    put(4, words, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+    dirty = true;
+  }
+  function fit() {
+    const W = Math.round(canvas.clientWidth * dpr()), H = Math.round(canvas.clientHeight * dpr());
+    if (W && H && (canvas.width !== W || canvas.height !== H)) { canvas.width = W; canvas.height = H; }
+    if (W && H) write();
+  }
   function colours() {
-    const s = getComputedStyle(document.documentElement), rgb = n => hex(s.getPropertyValue(n).trim());
-    paper = rgb('--bg'); ink = rgb('--ink'); day = document.documentElement.dataset.theme === 'light' ? 1 : 0;
-    items.forEach(i => { i.dirty = true; });
+    const s = getComputedStyle(document.documentElement), rgb = n => { const h = s.getPropertyValue(n).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
+    paper = rgb('--bg'); text = rgb('--text'); day = document.documentElement.dataset.theme === 'light' ? 1 : 0; dirty = true;
   }
 
-  function paint(it) {
-    const src = usable(it.media) ? it.media : it.still;
+  function paint(a, b, t) {
+    const g = games[now], src = usable(g.media) ? g.media : g.still;
     if (!usable(src)) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(it.canvas.clientWidth * dpr), H = Math.round(it.canvas.clientHeight * dpr);
-    if (!W || !H) return;
-    if (it.canvas.width !== W || it.canvas.height !== H) { it.canvas.width = W; it.canvas.height = H; }
-    if (it.whole > .99) { it.pen.clearRect(0, 0, W, H); it.dirty = false; return; }
-    if (sheet.width < W || sheet.height < H) { sheet.width = Math.max(sheet.width, W); sheet.height = Math.max(sheet.height, H); }
-    const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch);
-    // same crop as object-fit: cover
-    const mw = src.videoWidth || src.naturalWidth, mh = src.videoHeight || src.naturalHeight, z = Math.max(W / mw, H / mh);
-    const [ox, oy] = getComputedStyle(it.media).objectPosition.split(' ').map(n => parseFloat(n) / 100);
-    const w = W / (mw * z), h = H / (mh * z), full = [cols * cw / W * w, rows * ch / H * h];
-    const night = it.el.dataset.night, light = night ? 0 : day;
-    const small = innerWidth < 700, c = it.el.dataset.clear, clear = c === 'left' && !small ? [1, .14, .52, 150 * dpr / H] : c ? [-1, .62, .98, 130 * dpr / H] : [0, 0, 0, 0];
+    const W = canvas.width, H = canvas.height, left = upright() ? 0 : Math.round(W * .26);
+    // like object-fit: cover, around the game's focus. Still pictures drift in slowly
+    const mw = src.videoWidth || src.naturalWidth, mh = src.videoHeight || src.naturalHeight, bw = W - left;
+    const z = Math.max(bw / mw, H / mh) * (src === g.still && !calm ? 1 + .06 * Math.min(1, t / STAY) : 1), w = bw / (mw * z), h = H / (mh * z);
+    const crop = [Math.max(0, Math.min(1 - w, g.focus[0] - w / 2)), Math.max(0, Math.min(1 - h, g.focus[1] - h / 2)), w, h];
+    put(0, g.tex);
+    if (src.tagName === 'VIDEO' || g.fresh) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); g.fresh = false; }
+    const shared = u => { gl.uniform1i(u.src, 0); gl.uniform4f(u.box, left, 0, bw, H); gl.uniform4fv(u.crop, crop); gl.uniform2f(u.cell, cw, ch); gl.uniform1f(u.gain, g.gain); gl.uniform1f(u.day, day); };
 
-    use(0, it.tex);
-    if (src === it.media && src.tagName === 'VIDEO' || it.dirty) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
-    use(3, cells);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    put(3, cells, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cells, 0);
-    gl.viewport(0, 0, cols, rows); gl.useProgram(pick.p);
-    let u = pick.u;
-    gl.uniform1i(u.src, 0); gl.uniform1i(u.shapes, 1); gl.uniform2f(u.grid, cols, rows);
-    gl.uniform4f(u.crop, (1 - w) * ox, (1 - h) * oy, full[0], full[1]);
-    gl.uniform1f(u.gain, it.gain); gl.uniform1f(u.day, light); gl.uniform4fv(u.clear, clear);
+    gl.viewport(0, 0, cols, rows); gl.useProgram(pick.p); shared(pick.u);
+    gl.uniform1i(pick.u.shapes, 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(draw.p);
-    u = draw.u;
-    gl.uniform1i(u.cells, 3); gl.uniform1i(u.atlas, 2); gl.uniform2f(u.grid, cols, rows); gl.uniform2f(u.cell, cw, ch); gl.uniform2f(u.size, W, H);
-    gl.uniform2f(u.point, it.x * dpr, it.y * dpr); gl.uniform1f(u.radius, it.radius * dpr); gl.uniform1f(u.whole, it.whole);
-    gl.uniform3fv(u.paper, night ? hex(night) : paper); gl.uniform3fv(u.ink, ink); gl.uniform1f(u.gain, it.gain); gl.uniform1f(u.day, light); gl.uniform4fv(u.clear, clear);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(draw.p); shared(draw.u);
+    const u = draw.u;
+    gl.uniform1i(u.atlas, 2); gl.uniform1i(u.cells, 3); gl.uniform1i(u.words, 4);
+    gl.uniform2f(u.size, W, H); gl.uniform2f(u.grid, cols, rows); gl.uniform3fv(u.paper, paper); gl.uniform3fv(u.text, text);
+    gl.uniform1f(u.toPicture, a); gl.uniform1f(u.toGame, b); gl.uniform1f(u.shade, 96 * dpr());
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    it.pen.clearRect(0, 0, W, H);
-    it.pen.drawImage(sheet, 0, sheet.height - H, W, H, 0, 0, W, H);
-    it.dirty = false;
+    dirty = false;
   }
 
-  /* ── Turning text into the game ── */
-  items.forEach(it => {
-    const at = e => { const b = it.canvas.getBoundingClientRect(); it.tx = e.clientX - b.left; it.ty = e.clientY - b.top; };
-    if (it.turn === 'point') {
-      const area = it.el.closest('header') || it.el;
-      area.addEventListener('pointermove', e => { if (!it.reach) { at(e); it.x = it.tx; it.y = it.ty; } at(e); it.reach = Math.min(210, it.canvas.clientWidth * .3); });
-      area.addEventListener('pointerleave', () => { it.reach = 0; });
-      area.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') it.reach = 0; });
-      area.addEventListener('pointercancel', () => { it.reach = 0; });
-    } else if (it.turn === 'whole') {
-      const link = it.el.closest('a') || it.el, set = on => () => { it.goal = on; };
-      if (touch) new IntersectionObserver(e => { it.goal = e[e.length - 1].isIntersecting ? 1 : 0; }, { rootMargin: '-38% 0px -38% 0px' }).observe(it.el);
-      else { link.addEventListener('pointerenter', set(1)); link.addEventListener('pointerleave', set(0)); }
-      link.addEventListener('focus', set(1)); link.addEventListener('blur', set(0));
-    }
+  /* ── Which game is up ── */
+  // only the video that is up needs to run, and only while the first screen is in view
+  const run = () => media.forEach((m, n) => { if (m.tagName === 'VIDEO') { if (n === now && seen && !stopped) m.play().catch(() => {}); else m.pause(); } });
+  function show(i, t) {
+    if (i === now && since) return;
+    now = i; since = t || performance.now();
+    links.forEach((l, n) => l.toggleAttribute('data-on', n === i));
+    run();
+    write();
+  }
+  links.forEach((l, i) => {
+    l.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { holding = true; show(i); } });
+    l.addEventListener('pointerleave', () => { holding = false; since = Math.max(since, performance.now() - STAY + 2500); });
+    l.addEventListener('focus', () => { holding = true; show(i); });
+    l.addEventListener('blur', () => { holding = false; });
+  });
+  let stopped = calm;
+  const button = hero.querySelector('.hero-pause');
+  const name = () => { button.textContent = stopped ? 'Play' : 'Pause'; };
+  button.addEventListener('click', () => {
+    stopped = !stopped; name(); since = Math.max(since, performance.now() - STAY + 2500); run();
   });
 
-  /* ── 24 pictures a second, only for what is on screen ── */
-  let last = 0, io;
+  /* ── The edge between text and game: follows the pointer ── */
+  let begin = 1, edge = 1, aim = null; // where the picture and the game begin, 0 to 1 across
+  hero.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); aim = e.clientY < b.bottom ? Math.max(.04, Math.min(1.05, (e.clientX - b.left) / b.width)) : null; });
+  ['pointerleave', 'pointercancel'].forEach(n => hero.addEventListener(n, () => { aim = null; }));
+  hero.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') aim = null; });
+
+  const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  let last = 0;
   function tick(t) {
     requestAnimationFrame(tick);
-    if (t - last < 40) return;
+    if (!seen || t - last < 32) return;
     last = t;
-    items.forEach(it => {
-      if (!it.seen) return;
-      if (it.turn === 'scroll') {
-        const top = it.el.getBoundingClientRect().top / innerHeight;
-        it.goal = Math.max(0, Math.min(1, (.62 - top) / .5));
-      }
-      const step = (from, to, k) => calm || Math.abs(to - from) < .004 ? to : from + (to - from) * k;
-      const whole = step(it.whole, it.goal, it.turn === 'scroll' ? .5 : .22), radius = Math.abs(it.reach - it.radius) < 1 ? it.reach : step(it.radius, it.reach, .22);
-      const x = step(it.x, it.tx, .35), y = step(it.y, it.ty, .35);
-      if (whole !== it.whole || radius !== it.radius || (radius && (x !== it.x || y !== it.y))) it.dirty = true;
-      Object.assign(it, { whole, radius, x, y });
-      const moving = it.media.tagName === 'VIDEO' && !it.media.paused && it.whole < 1;
-      // a browser that won't let a script read the picture gets the plain picture
-      if (moving || it.dirty) try { paint(it); } catch (e) { it.canvas.remove(); it.seen = false; io.unobserve(it.el); }
-    });
+    if (!since) show(0, t);
+    if (!stopped && !holding && aim === null && t - since > STAY) show((now + 1) % games.length, t);
+    const age = t - since, rest = upright() ? [.30, .60] : [.40, .68];
+    // a new game starts as words, becomes a picture, then the game comes in from the right
+    let a = calm ? rest[0] : 1.1 - (1.1 - rest[0]) * ease((age - 350) / 1300), b = calm ? rest[1] : 1.1 - (1.1 - rest[1]) * ease((age - 1100) / 1300);
+    if (aim !== null && age > 1000) b = aim;
+    // scrolling on finishes the game
+    const gone = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / (hero.offsetHeight * .6)));
+    a -= gone * 1.2 * a; b -= gone * 1.2 * b; a = Math.min(a, b);
+    const near = (from, to) => calm || age < 60 || Math.abs(to - from) < .001 ? to : from + (to - from) * .3;
+    const s = near(begin, a), e = near(edge, b);
+    if (s !== begin || e !== edge) dirty = true;
+    begin = s; edge = e;
+    const g = games[now], moves = !stopped && (g.media.tagName !== 'VIDEO' ? age < STAY : !g.media.paused);
+    if (moves || dirty) paint(s, e, stopped ? 0 : age);
   }
 
   function start() {
-    characters(); colours();
-    io = new IntersectionObserver(es => es.forEach(e => { const it = items.find(i => i.el === e.target); it.seen = e.isIntersecting; it.dirty = true; }), { rootMargin: '80px' });
-    items.forEach(i => io.observe(i.el));
-    new MutationObserver(colours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    const sizes = new ResizeObserver(es => es.forEach(e => { items.find(i => i.canvas === e.target).dirty = true; }));
-    items.forEach(i => sizes.observe(i.canvas));
-    let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; characters(); items.forEach(i => { i.dirty = true; }); } });
+    characters(); colours(); fit(); name();
     document.documentElement.classList.add('has-ascii');
+    fit();
+    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; dirty = true; run(); }).observe(scene);
+    new MutationObserver(colours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new ResizeObserver(fit).observe(canvas);
+    let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; characters(); fit(); } });
+    document.fonts.ready.then(fit);
     requestAnimationFrame(tick);
   }
-  sheet.addEventListener('webglcontextlost', () => { items.forEach(i => i.canvas.remove()); items.length = 0; document.documentElement.classList.remove('has-ascii'); });
+  canvas.addEventListener('webglcontextlost', () => { seen = false; document.documentElement.classList.remove('has-ascii'); });
   // the characters need their font first, but never wait long for it
   Promise.race([document.fonts.load('700 20px "Overpass Mono"'), new Promise(r => setTimeout(r, 1500))]).then(start, start);
 })();
