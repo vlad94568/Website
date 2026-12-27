@@ -262,7 +262,8 @@
 
   /* ── The edge between text and game: follows the pointer ── */
   let begin = 1, edge = 1, aim = null; // where the picture and the game begin, 0 to 1 across
-  hero.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); aim = e.clientY < b.bottom ? Math.max(.04, Math.min(1.05, (e.clientX - b.left) / b.width)) : null; });
+  const touch = matchMedia('(hover: none)').matches;
+  hero.addEventListener('pointermove', e => { if (touch && e.pointerType === 'mouse') return; const b = canvas.getBoundingClientRect(); aim = e.clientY < b.bottom ? Math.max(.04, Math.min(1.05, (e.clientX - b.left) / b.width)) : null; });
   ['pointerleave', 'pointercancel'].forEach(n => hero.addEventListener(n, () => { aim = null; }));
   hero.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') aim = null; });
 
