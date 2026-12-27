@@ -70,7 +70,7 @@
 
   function put(c, glow) {
     // the brightest spot in the cell sets the level, the others are pushed away from it so edges stay sharp
-    const v = c.lit.map((l, k) => c.solid[k] * (day ? .62 + .38 * (1 - Math.min(1, l * (1 + glow))) : Math.min(1, .2 + l * (.78 + 1.5 * glow))));
+    const v = c.lit.map((l, k) => c.solid[k] * Math.min(1, .2 + l * (.78 + 1.5 * glow)));
     const top = Math.max(...v) + .001;
     let best = 9, text = ' ';
     for (const s of shapes) {
@@ -81,7 +81,7 @@
     pen.clearRect(c.q * cw, c.r * ch, cw, ch);
     if (text === ' ') return;
     const m = Math.max(...c.hue) + 1, level = c.lit.reduce((a, b) => a + b) / 6;
-    const want = day ? 35 + 105 * level + 60 * glow : Math.min(255, 135 + 140 * level + 110 * glow);
+    const want = day ? 70 + 85 * level + 60 * glow : Math.min(255, 135 + 140 * level + 110 * glow);
     const white = day ? 0 : Math.min(.75, glow * .5 * level + Math.max(0, level - .75));
     pen.fillStyle = `rgb(${c.hue.map(h => Math.round((h / m * want) * (1 - white) + 255 * white)).join()})`;
     pen.fillText(text, (c.q + .5) * cw, (c.r + .76) * ch);
