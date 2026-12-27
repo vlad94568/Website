@@ -57,20 +57,10 @@ h3 { font-weight: 800; font-size: 1.3rem; line-height: 1.25; }
 .nav-links a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .nav-links button { padding: 6px 14px 4px; border: 2px solid currentColor; background: none; color: inherit; font-weight: 600; cursor: pointer; }
 .hero :focus-visible { outline-color: var(--text); }
-.hero-text { display: grid; grid-template-columns: clamp(150px, 19vw, 250px) 1fr; align-items: center; gap: 28px 44px; width: min(1180px, 100% - 48px); margin: auto; padding-block: 12px 32px; }
+.hero-text { display: grid; grid-template-columns: clamp(150px, 25vw, 340px) 1fr; align-items: center; gap: 28px clamp(36px, 5vw, 68px); width: min(1180px, 100% - 48px); margin: auto; padding-block: 12px 72px; }
 .hero-text img { border-radius: 50%; }
-.hero h1 { max-width: 13em; font: 400 clamp(2.3rem, 5.6vw, 4.6rem)/1.08 var(--head); }
+.hero h1 { max-width: 13em; font: 400 clamp(2.3rem, 5.8vw, 5.2rem)/1.08 var(--head); }
 .hero-text p { margin-top: 24px; max-width: 32em; font-size: 1.2rem; line-height: 1.5; }
-
-/* one strip per game; the one you point at opens up */
-.strips { display: flex; gap: 6px; height: 40vh; height: 40svh; min-height: 250px; }
-.strip { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; color: #fff; background: var(--ink); transition: flex-grow .45s cubic-bezier(.2, .8, .2, 1); }
-.strip:first-child { flex-grow: 2.2; }
-.strips:is(:hover, :focus-within) .strip { flex-grow: 1; }
-.strips .strip:is(:hover, :focus-visible) { flex-grow: 3; }
-.strip :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
-.strip span { position: absolute; left: 0; bottom: 0; padding: 9px 14px 6px; font-weight: 800; line-height: 1.2; background: var(--ink); }
-.strip:focus-visible { outline-offset: -6px; outline-color: #fff; }
 
 /* ── CUT UP: the game's own night, its HUD green and its lettering.
    Stays dark in both themes ── */
@@ -286,9 +276,6 @@ h3 { font-weight: 800; font-size: 1.3rem; line-height: 1.25; }
   .garage-list label { flex: 0 0 124px; scroll-snap-align: center; }
   .under { padding-block: 76px 60px; }
   .follow-links { grid-template-columns: repeat(2, max-content); column-gap: 40px; }
-  .strips { display: grid; grid-template-columns: repeat(3, 1fr); height: auto; }
-  .strip { aspect-ratio: 1; }
-  .strip span { padding: 6px 9px 3px; font-size: .95rem; }
 }
 @media (max-width: 600px) {
   .open-text { padding-bottom: 36px; }

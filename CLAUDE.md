@@ -29,6 +29,7 @@ This repo is public, so never put private details here (exact birthday, address,
 | `css/style.css` | All styles. Theme colours are the variables at the top |
 | `assets/work/` | Pictures and videos in use. `og.jpg` is the link preview (1200x630) |
 | `assets/work/cut-up-gameplay-phone.mp4` | Smaller copy of `cut-up-gameplay.mp4` for phones. If the clip changes, remake both |
+| `assets/work/hero-cutup.webp`, `hero-squid.webp`, `hero-rally.webp`, `cut-up-strip.mp4` | From the old row of games, not loaded now. Don't delete without asking |
 | `assets/work/near/` | Pictures of the old near-miss demo, not loaded now. Don't delete without asking |
 | `assets/drive/` | Car sprites for the old road (`drive.js`), not loaded now. Don't delete without asking |
 | `assets/screenshots/`, `assets/thumbnails/` | Old originals, not loaded by the site. Don't delete without asking |
@@ -45,7 +46,8 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
   drawings, the monospace lettering or the line down the page.
 - He cut the near-miss demo ("dosent add much") and a drivable text road ("adds nothing of value"). Don't bring them back.
 - Things to pick from (the build steps) must look like buttons, because plain words didn't read as clickable.
-- The first screen stays simple. Vlad removed a "play" button from it.
+- The first screen stays simple: only the intro. Vlad removed a "play" button and a row of
+  game pictures from it ("looks bad and doesn't fit").
 - Text sounds like a person: short, specific, first person. No hype and no filler.
 - **AI is shown proudly and honestly.** Current work is built with Claude and Vlad directs. Never write "by hand" or "I coded
   it" about it. Games from 2018 to 2023 came before that: don't call them AI-made.
