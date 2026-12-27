@@ -74,8 +74,8 @@ function asciiPicture(box, follow, wait) {
 
   function put(c, glow) {
     // the brightest spot in the cell sets the level, the others are pushed away from it so edges stay sharp
-    // (the portrait and the small cars by day work the other way round, like ink on paper: dark lines get the heavy letters)
-    const ink = day && (follow || wait), v = c.lit.map((l, k) => c.solid[k] * Math.min(1, ink ? .12 + Math.pow(1 - l, 1.3) * (.95 + .6 * glow) : .2 + l * (.78 + 1.5 * glow)));
+    // (by day it works the other way round, like ink on paper: dark parts get the heavy letters)
+    const v = c.lit.map((l, k) => c.solid[k] * Math.min(1, day ? .3 + Math.pow(1 - l, 1.2) * (.8 + .6 * glow) : .2 + l * (.78 + 1.5 * glow)));
     const top = Math.max(...v) + .001;
     let best = 9, text = ' ';
     for (const s of shapes) {
@@ -85,9 +85,10 @@ function asciiPicture(box, follow, wait) {
     }
     pen.clearRect(c.q * cw, c.r * ch, cw, ch);
     if (wait) { pen.fillStyle = paper; pen.fillRect(c.q * cw, c.r * ch, cw, ch); }
+    if (day) { pen.fillStyle = `rgba(${c.hue.map(Math.round).join()},${.38 * Math.min(...c.solid)})`; pen.fillRect(c.q * cw, c.r * ch, cw, ch); } // the paint under the letters
     if (text === ' ') return;
     const m = Math.max(...c.hue) + 1, level = c.lit.reduce((a, b) => a + b) / 6;
-    const want = ink ? 45 + 120 * level + 40 * glow : day ? 70 + 85 * level + 60 * glow : Math.min(255, 135 + 140 * level + 110 * glow);
+    const want = day ? 15 + 135 * level + 60 * glow : Math.min(255, 135 + 140 * level + 110 * glow);
     const white = day ? 0 : Math.min(.75, glow * .5 * level + Math.max(0, level - .75));
     pen.fillStyle = `rgb(${c.hue.map(h => Math.round((h / m * want) * (1 - white) + 255 * white)).join()})`;
     pen.fillText(text, (c.q + .5) * cw, (c.r + .76) * ch);

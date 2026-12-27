@@ -38,8 +38,9 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
 ## Look and tone
 
 - The site is about the developer, not one game. **Lettering and colours come from the ASCII car**, asked for by Vlad: everything is set in
-  Overpass Mono (the letters the car is drawn with), silver text on dark ink, and the car's violet as the only accent. By day: the
-  avatar's peach with dark violet. No second font and no big fields of colour: a game's own colour shows in its pictures and title.
+  Overpass Mono (the letters the car is drawn with), silver text on dark ink, and the car's violet as the only accent. By day the
+  same colours swap places: ink on silver, sections in pale violet, the paint a darker violet, and the drawings printed dark with their
+  own colour under the letters. An all-peach day page was turned down ("looks so bad"), so don't go back to it. No second font and no big fields of colour: a game's own colour shows in its pictures and title.
 - **CUT UP's green and the Anton lettering are its HUD**, only used inside its pictures. `#cut-up` is dark in both themes.
 - **First screen: one car in coloured ASCII on plain dark ink, with the headline beside it and empty space around both.** Vlad asked for
   futuristic noir with ASCII. He turned down a black and white version ("corny"), ASCII in five places ("randomly thrown around") and

@@ -213,7 +213,7 @@
       const text = shade('--text'), soft = shade('--soft'), you = shade('--accent');
       pen.clearRect(0, 0, W, H); pen.font = `700 12.4px ${FACE}`; pen.textAlign = 'center';
       const cols = Math.floor(W / CW);
-      ['#5a8bff', '#ff5f66'].forEach((c, n) => { pen.fillStyle = c; for (let q = 0; q < cols; q++) if (n ? q > cols * .53 : q < cols * .47) { pen.globalAlpha = chosen === n ? 1 : .7; pen.fillText('=', (q + .5) * CW, H - 5); pen.fillText('-', (q + .5) * CW, H - 15); } });
+      sides.forEach((b, n) => { pen.fillStyle = getComputedStyle(b).getPropertyValue('--side'); for (let q = 0; q < cols; q++) if (n ? q > cols * .53 : q < cols * .47) { pen.globalAlpha = chosen === n ? 1 : .7; pen.fillText('=', (q + .5) * CW, H - 5); pen.fillText('-', (q + .5) * CW, H - 15); } });
       all.slice().sort((p, q) => p.row - q.row || p.you - q.you).forEach(p => {
         const run = Math.abs(p.to - p.x) > 2 && p.wait <= 0, live = alive(p), up = live && p.side === 0 ? Math.abs(Math.sin(time * 5 * p.pace + p.seed)) : 0, moon = live && p.side === 1 ? Math.sin(time * .9 * p.pace + p.seed) : 0;
         const back = live && p.side === 1 && Math.cos(time * .9 * p.pace + p.seed) > 0;
