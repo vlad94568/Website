@@ -116,6 +116,16 @@ h3 { font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
 .film video { width: 100%; }
 .film .video-btn { top: 12px; bottom: auto; } /* the speedometer is bottom right */
 
+/* the road in characters (js/play.js) */
+.text-road { margin-top: 110px; }
+.text-road-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; }
+.text-road-top p { max-width: none; }
+.text-road-score { color: var(--soft); font-variant-numeric: tabular-nums; }
+.text-road-score b { color: var(--text); }
+.text-road-view { position: relative; margin-top: 20px; }
+.text-road canvas { width: 100%; height: clamp(320px, 56vh, 520px); cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.text-road canvas:focus-visible { outline-offset: -4px; }
+
 /* garage: every car is rendered in the same tunnel, so only the car changes */
 .garage { margin-top: 120px; }
 .garage-show { display: block; width: 100%; max-height: 92vh; object-fit: cover; margin-top: 36px; }
@@ -174,6 +184,19 @@ h3 { font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
 .back { grid-column: 1 / -1; position: relative; height: 62px; margin: 10px 7.5% 0; border: solid var(--accent); border-width: 0 3px 3px; text-align: center; }
 .back::before { content: ""; position: absolute; left: -10.5px; top: -4px; border: 9px solid transparent; border-top: 0; border-bottom: 13px solid var(--accent); }
 .back span { position: absolute; left: 50%; bottom: -.85em; transform: translateX(-50%); padding: 0 16px; background: var(--raised); font-weight: 600; white-space: nowrap; }
+/* js/play.js draws the lines in characters and sends words along them */
+.map.has-text { position: relative; }
+.map.has-text > canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.map.has-text .wire { background: none; }
+.map.has-text .wire path { stroke: none; }
+.map.has-text .back { border-color: transparent; }
+.map.has-text .back::before { display: none; }
+.map.has-text .back span { background: none; }
+.map.has-text :is(.node, .tools li) { outline: 2px solid transparent; transition: outline-color .5s; }
+.map.has-text .lit { outline-color: var(--text); transition: none; }
+.map-send { display: none; margin-top: 30px; padding: 9px 16px 6px; border: 2px solid currentColor; background: none; color: var(--accent); font-weight: 600; cursor: pointer; }
+.map.has-text ~ .map-send { display: block; }
+.map-send:hover { background: var(--accent); color: var(--btn-text); }
 .map-note { margin-top: 32px; max-width: 44em; color: var(--soft); }
 
 .build { margin-top: 28px; }
@@ -208,9 +231,7 @@ h3 { font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
 .lane { display: grid; grid-template-columns: 6em 1fr; align-items: center; gap: 12px; height: 30px; }
 .lane span { color: var(--soft); font-size: .9rem; white-space: nowrap; }
 .lane > div { position: relative; height: 100%; }
-.lane svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lane .rest { fill: var(--soft); opacity: .45; }
-.lane .done { fill: var(--accent); clip-path: inset(0 calc(100% - var(--at, 0%)) 0 0); }
+.lane canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #neon-seek { position: absolute; inset: 0 0 0 calc(6em + 12px); width: calc(100% - 6em - 12px); height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; }
 .lanes-wrap:has(#neon-seek:focus-visible) { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
 
@@ -221,6 +242,14 @@ h3 { font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
 .wyr-video video { width: 100%; }
 .video-btn { position: absolute; right: 12px; bottom: 12px; padding: 7px 14px 4px; border: 0; background: #170c0d; color: #ebe6ee; font-weight: 600; font-size: .95rem; cursor: pointer; }
 .wyr-text p { margin-top: 18px; }
+/* pick a side */
+.crowd { margin-top: 64px; }
+.crowd-sides { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; color: var(--soft); }
+.crowd-sides button { padding: 14px 16px 11px; border: 2px solid var(--side); background: none; color: var(--text); font-weight: 600; line-height: 1.25; cursor: pointer; }
+.crowd-sides button:first-child { --side: #5a8bff; }
+.crowd-sides button:last-child { --side: #ff5f66; }
+.crowd-sides button:is(:hover, [aria-pressed="true"]) { background: var(--side); color: #170c0d; }
+.crowd canvas { width: 100%; height: 130px; margin-top: 10px; cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 26px; }
 .code { min-width: 11.4em; padding: 6px 0; border: 0; background: none; color: inherit; font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
 .code::after { content: "Copy"; margin-left: .7em; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
@@ -262,6 +291,8 @@ h3 { font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
 /* ── About, follow ── */
 .about { padding: 90px 0 110px; }
 .about-grid { display: grid; grid-template-columns: 1fr minmax(0, 36em); gap: 28px 60px; }
+.portrait { width: min(100%, 380px); margin-top: 28px; touch-action: pan-y; }
+.portrait :is(img, canvas) { width: 100%; height: auto; }
 .about p { font-size: 1.2rem; }
 .about p + p { margin-top: 16px; }
 .follow { padding: 84px 0 36px; background: var(--raised); }

@@ -94,6 +94,18 @@
       <p>Passes in a row multiply the pay, up to 5x. This clip gets to 44 in a row. If you hit something the run is over, but you keep the cash.</p>
     </div>
 
+    <!-- a small road to drive, drawn in characters (js/play.js) -->
+    <div class="text-road" id="text-road">
+      <div class="wrap text-road-top">
+        <p>Try it in text. Drag to steer, and pass as close as you dare.</p>
+        <p class="text-road-score">Near misses <b>0</b></p>
+      </div>
+      <div class="text-road-view">
+        <canvas tabindex="0" role="img" aria-label="A small driving game drawn in coloured characters. Steer with the left and right arrow keys."></canvas>
+        <button class="video-btn" type="button">Pause</button>
+      </div>
+    </div>
+
     <!-- the cars, from js/garage.js -->
     <div class="garage" id="garage">
       <div class="wrap">
@@ -162,6 +174,15 @@
         </div>
       </div>
     </div>
+    <!-- pick a side: the crowd is drawn in characters (js/play.js) -->
+    <div class="wrap crowd" id="crowd">
+      <div class="crowd-sides" role="group" aria-label="Would you rather">
+        <button type="button" aria-pressed="false">Have unlimited wins</button>
+        <span aria-hidden="true">or</span>
+        <button type="button" aria-pressed="false">End world hunger</button>
+      </div>
+      <canvas aria-hidden="true"></canvas>
+    </div>
   </section>
 
   <!-- ── AI workflow ──────────────────────────────────────────── -->
@@ -185,6 +206,7 @@
         <div class="node game"><h3>The game</h3><p>Playable, then judged</p></div>
         <div class="back"><span>I play it. What I learn goes back in.</span></div>
       </div>
+      <button class="map-send" id="map-send" type="button">Send an idea through</button>
       <p class="map-note">The bridge is about 3,400 lines of Python that let Claude work inside the live Fortnite editor.</p>
 
       <h3 class="sub" id="modeling">Teaching Claude to model a car</h3>
@@ -242,7 +264,10 @@
   <!-- ── About ────────────────────────────────────────────────── -->
   <section class="about" id="about">
     <div class="wrap about-grid">
-      <h2>About</h2>
+      <div>
+        <h2>About</h2>
+        <div class="portrait"><img src="assets/work/portrait.webp" alt="Cartoon portrait of Vlad, drawn in coloured text characters" width="400" height="400"></div>
+      </div>
       <div>
         <p>I'm Vlad Ivanov, <span id="age">18</span>, a computer science freshman at Cal Poly Pomona. I started writing code at seven and put out my first game in 2018, a brick shooter in pure Python.</p>
         <p>Back then I wrote every line myself, first in Python, then in Unity. Now I work in UEFN with AI doing most of the building, and I spend my time on what the game should be and whether it's any good.</p>
@@ -272,5 +297,6 @@
 <script src="js/music.js"></script>
 <script src="js/garage.js"></script>
 <script src="js/ascii.js"></script>
+<script src="js/play.js"></script>
 </body>
 </html>

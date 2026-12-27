@@ -1,24 +1,26 @@
 /* ════════════════════════════════════════════════════════════════
-   The car on the first screen, drawn in coloured characters.
+   Pictures drawn in coloured characters: the car on the first screen
+   (.hero-car) and the portrait in About (.portrait).
 
-   It redraws the picture inside .hero-car. The picture is cut into cells the
+   The picture is cut into cells the
    size of one character. In every cell six spots are measured and compared
    with the shape of all 95 keyboard characters, and the best match is drawn
    in the cell's colour. (Method: https://alexharri.com/blog/ascii-rendering)
 
-   The only movement: a light passes over the car now and then. With
-   prefers-reduced-motion it stays still. Without JavaScript the plain
+   The only movement: a light passes over the picture now and then. On the
+   portrait the light follows the mouse or finger. With
+   prefers-reduced-motion it only moves when the visitor moves it. Without JavaScript the plain
    picture shows.
    ════════════════════════════════════════════════════════════════ */
-(function () {
+function asciiPicture(box, follow) {
   'use strict';
-  const box = document.querySelector('.hero-car'), img = box.querySelector('img'), canvas = document.createElement('canvas');
+  const img = box.querySelector('img'), canvas = document.createElement('canvas');
   const pen = canvas.getContext('2d'), FACE = '"Overpass Mono", Consolas, Menlo, monospace';
   const PASS = 5200, WAIT = 5200; // the light takes this long to cross, then rests, in milliseconds
   // the six spots in a cell: x and y from the top left
   const SPOTS = [[.28, .2], [.72, .2], [.28, .5], [.72, .5], [.28, .8], [.72, .8]], X = 4, Y = 6;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cw, ch, cols, rows, cells = [], shapes, seen = true, day, begin = 0, last = 0;
+  let hand = null, cw, ch, cols, rows, cells = [], shapes, seen = true, day, begin = 0, last = 0;
 
   const measure = (value, w, h) => SPOTS.map(([sx, sy]) => {
     let sum = 0, n = 0;
@@ -70,7 +72,8 @@
 
   function put(c, glow) {
     // the brightest spot in the cell sets the level, the others are pushed away from it so edges stay sharp
-    const v = c.lit.map((l, k) => c.solid[k] * Math.min(1, .2 + l * (.78 + 1.5 * glow)));
+    // (the portrait by day works the other way round, like ink on paper: dark lines get the heavy letters)
+    const ink = day && follow, v = c.lit.map((l, k) => c.solid[k] * Math.min(1, ink ? .12 + Math.pow(1 - l, 1.3) * (.95 + .6 * glow) : .2 + l * (.78 + 1.5 * glow)));
     const top = Math.max(...v) + .001;
     let best = 9, text = ' ';
     for (const s of shapes) {
@@ -81,14 +84,14 @@
     pen.clearRect(c.q * cw, c.r * ch, cw, ch);
     if (text === ' ') return;
     const m = Math.max(...c.hue) + 1, level = c.lit.reduce((a, b) => a + b) / 6;
-    const want = day ? 70 + 85 * level + 60 * glow : Math.min(255, 135 + 140 * level + 110 * glow);
+    const want = ink ? 45 + 120 * level + 40 * glow : day ? 70 + 85 * level + 60 * glow : Math.min(255, 135 + 140 * level + 110 * glow);
     const white = day ? 0 : Math.min(.75, glow * .5 * level + Math.max(0, level - .75));
     pen.fillStyle = `rgb(${c.hue.map(h => Math.round((h / m * want) * (1 - white) + 255 * white)).join()})`;
     pen.fillText(text, (c.q + .5) * cw, (c.r + .76) * ch);
   }
   function draw(at) {
     for (const c of cells) {
-      const d = (c.q / cols + (c.r / rows) * .18 - at) / .1, glow = d * d > 6 ? 0 : Math.exp(-d * d);
+      const d = hand ? Math.hypot(c.q / cols - hand[0], c.r / rows - hand[1]) / .2 : (c.q / cols + (c.r / rows) * .18 - at) / .1, glow = d * d > 6 ? 0 : Math.exp(-d * d);
       if (Math.abs(glow - c.was) > .02 || (glow === 0 && c.was !== 0)) { put(c, glow); c.was = glow; }
     }
   }
@@ -120,6 +123,14 @@
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let wide = box.clientWidth; new ResizeObserver(() => { if (box.clientWidth !== wide) { wide = box.clientWidth; fit(); } }).observe(box);
     new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }).observe(box);
+    if (follow) {
+      const move = e => { const b = canvas.getBoundingClientRect(); hand = [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; if (calm) draw(-9); };
+      const off = () => { hand = null; begin = performance.now() + 1500; if (calm) draw(-9); };
+      canvas.addEventListener('pointerdown', move); canvas.addEventListener('pointermove', move);
+      ['pointerleave', 'pointercancel'].forEach(n => canvas.addEventListener(n, off));
+    }
     if (!calm) requestAnimationFrame(tick);
   }).catch(() => {});
-})();
+}
+asciiPicture(document.querySelector('.hero-car'));
+asciiPicture(document.querySelector('.portrait'), true);

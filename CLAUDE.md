@@ -21,14 +21,15 @@ This repo is public, so never put private details here (exact birthday, address,
 |---|---|
 | `index.html` | All sections and most of the text |
 | `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own title colour. Field guide at the top of the file |
-| `js/ascii.js` | The car on the first screen, drawn in coloured characters from `assets/work/hero-car.webp`. Explained at the top of the file |
+| `js/ascii.js` | The car on the first screen (`assets/work/hero-car.webp`) and the portrait in About (`assets/work/portrait.webp`), drawn in coloured characters. Explained at the top of the file |
+| `js/play.js` | Interactive text pieces: the road in CUT UP, the crowd in Would You Rather, the words on the AI map |
 | `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, the near-miss demo, trailer sound. Numbers come from the game's own files |
 | `js/drive.js` | The old drivable road. Not loaded by the site since the CUT UP redesign |
-| `js/music.js` | The NEON TIDE player; the lanes are measured loudness per instrument |
+| `js/music.js` | The NEON TIDE player; the lanes are measured loudness per instrument, drawn in characters |
 | `js/main.js` | Cards, theme button, copy buttons, car slider, build steps, video autoplay |
 | `css/style.css` | All styles. Theme colours are the variables at the top |
 | `assets/work/` | Pictures and videos in use. `og.jpg` is the link preview (1200x630) |
-| `assets/drive/` | Car sprites for the old road (`drive.js`), not loaded now. Don't delete without asking |
+| `assets/drive/` | Car sprites. `js/play.js` uses violet, sedan, hatch, van, pickup and citycar; the rest belong to the old `drive.js`. Don't delete without asking |
 | `assets/screenshots/`, `assets/thumbnails/` | Old originals, not loaded by the site. Don't delete without asking |
 
 Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnite, Before Fortnite, About, Follow.
@@ -42,7 +43,10 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
 - **First screen: one car in coloured ASCII on plain dark ink, with the headline beside it and empty space around both.** Vlad asked for
   futuristic noir with ASCII. He turned down a black and white version ("corny"), ASCII in five places ("randomly thrown around") and
   words, ASCII and footage together on the first screen ("too much going on"). Keep it to one subject and one quiet movement (a light
-  passing over the car), and use ASCII nowhere else.
+  passing over the car).
+- **ASCII in the rest of the page: one text piece per section, and each shows what its section is about.** Vlad asked for "just a touch
+  of ascii in parts where it wont affect showing the game", with things to interact with. Never put it over or in place of game footage.
+  Every piece must work by touch, stop when off screen, and stand still with `prefers-reduced-motion` until used.
 - The first screen stays simple. Vlad removed a "play" button from it.
 - Text sounds like a person: short, specific, first person. No hype and no filler.
 - **AI is shown proudly and honestly.** Current work is built with Claude and Vlad directs. Never write "by hand" or "I coded

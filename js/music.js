@@ -18,24 +18,44 @@
   const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const N = LANES[0][1].length;
 
-  const path = v => {
-    let top = 'M0 10', low = '';
-    v.forEach((a, i) => { const h = a ? Math.max(.6, a / 11) : .25; top += `L${i} ${(10 - h).toFixed(1)}`; low = `L${i} ${(10 + h).toFixed(1)}` + low; });
-    return top + low + 'Z';
-  };
-  lanes.innerHTML = LANES.map(([name, v]) => {
-    const p = `<path d="${path(v)}"/>`;
-    const svg = c => `<svg class="${c}" viewBox="0 0 ${N - 1} 20" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`;
-    return `<div class="lane"><span>${name}</span><div>${svg('rest')}${svg('done')}</div></div>`;
-  }).join('');
+  // The lanes are drawn in characters: the louder the instrument, the taller and denser its column.
+  // Around the playhead (or your finger) the characters stand up.
+  lanes.innerHTML = LANES.map(([name]) => `<div class="lane"><span>${name}</span><div><canvas aria-hidden="true"></canvas></div></div>`).join('');
+  const views = [...lanes.querySelectorAll('canvas')], RAMP = ['-', '=', '+', 'o', 'x', 'X', '#', '#'];
+  let at = 0, beat = 0;
+  function paint() {
+    const s = getComputedStyle(lanes), rest = s.getPropertyValue('--soft'), done = s.getPropertyValue('--accent'), top = s.getPropertyValue('--text'), k = Math.min(devicePixelRatio || 1, 2);
+    views.forEach((c, n) => {
+      const W = c.parentElement.clientWidth, H = c.parentElement.clientHeight, cw = 6, ch = 7, cols = Math.floor(W / cw), v = LANES[n][1], pen = c.getContext('2d');
+      if (!W) return;
+      if (c.width !== Math.round(W * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
+      pen.setTransform(k, 0, 0, k, 0, 0); pen.clearRect(0, 0, W, H);
+      pen.font = '700 9.5px "Overpass Mono", Consolas, Menlo, monospace'; pen.textAlign = 'center'; pen.textBaseline = 'middle';
+      for (let q = 0; q < cols; q++) {
+        const loud = v[Math.min(N - 1, Math.round(q / (cols - 1) * (N - 1)))] / 100, d = (q / (cols - 1) - at) * W / 26;
+        const lift = Math.exp(-d * d) * beat, h = Math.min(1, loud * (1 + lift * .8)), tall = h < .12 ? 0 : h < .72 ? 1 : 2;
+        pen.fillStyle = lift > .45 && loud ? top : q / (cols - 1) <= at ? done : rest;
+        const text = !loud ? '.' : RAMP[Math.min(7, Math.floor(h * 8))];
+        for (let r = -tall; r <= tall; r++) {
+          pen.globalAlpha = (q / (cols - 1) <= at || lift > .45 ? 1 : .6) * (loud ? 1 : .5);
+          pen.fillText(r ? (tall === 2 && Math.abs(r) === 2 ? (r < 0 ? '.' : "'") : ':') : text, (q + .5) * cw, H / 2 + r * ch);
+        }
+      }
+    });
+  }
 
   const length = () => isFinite(audio.duration) && audio.duration ? audio.duration : LENGTH;
   function show(t) {
-    lanes.style.setProperty('--at', (t / length() * 100).toFixed(2) + '%');
+    at = t / length(); beat = audio.paused && !held ? 0 : 1; paint();
     time.textContent = clock(t) + ' / ' + clock(length());
     seek.value = t; seek.setAttribute('aria-valuetext', clock(t));
   }
-  let raf = 0;
+  let raf = 0, held = false;
+  seek.addEventListener('pointerdown', () => { held = true; });
+  ['pointerup', 'pointercancel', 'blur'].forEach(n => seek.addEventListener(n, () => { held = false; if (audio.paused) show(+seek.value); }));
+  new ResizeObserver(() => paint()).observe(lanes);
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.fonts.ready.then(paint);
   const tick = () => { if (want === null) show(audio.currentTime); raf = audio.paused ? 0 : requestAnimationFrame(tick); };
   const label = () => { btn.textContent = audio.paused ? 'Play' : 'Pause'; };
   btn.addEventListener('click', () => {
