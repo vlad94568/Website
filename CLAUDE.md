@@ -90,4 +90,4 @@ the page description at the top of `index.html`, the Would You Rather section, a
 
 **Add a game:** add an entry to `js/games.js` with a picture in `assets/work/games/` and its own `colour`, then update the game counts on the first screen.
 
-**Links used on the site:** X `@VladDev_`, Fortnite `@vladdev`, GitHub and itch.io `vlad94568`, LinkedIn `vlad-ivanov25`, TikTok `@vlad__dev` (https://www.tiktok.com/@vlad__dev).
+**Links used on the site:** X `@VladDev_`, Fortnite `@vladdev`, GitHub and itch.io `vlad94568`, LinkedIn `vlad-ivanov25`, TikTok `@vlad_devv` (https://www.tiktok.com/@vlad_devv).
