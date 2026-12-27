@@ -24,7 +24,7 @@
   const views = [...lanes.querySelectorAll('canvas')], RAMP = ['-', '=', '+', 'o', 'x', 'X', '#', '#'];
   let at = 0, beat = 0;
   function paint() {
-    const s = getComputedStyle(lanes), rest = s.getPropertyValue('--soft'), done = s.getPropertyValue('--accent'), top = s.getPropertyValue('--text'), k = Math.min(devicePixelRatio || 1, 2);
+    const s = getComputedStyle(lanes), colour = s.getPropertyValue('--accent'), top = s.getPropertyValue('--text'), k = Math.min(devicePixelRatio || 1, 2);
     views.forEach((c, n) => {
       const W = c.parentElement.clientWidth, H = c.parentElement.clientHeight, cw = 6, ch = 7, cols = Math.floor(W / cw), v = LANES[n][1], pen = c.getContext('2d');
       if (!W) return;
@@ -34,10 +34,11 @@
       for (let q = 0; q < cols; q++) {
         const loud = v[Math.min(N - 1, Math.round(q / (cols - 1) * (N - 1)))] / 100, d = (q / (cols - 1) - at) * W / 26;
         const lift = Math.exp(-d * d) * beat, h = Math.min(1, loud * (1 + lift * .8)), tall = h < .12 ? 0 : h < .72 ? 1 : 2;
-        pen.fillStyle = lift > .45 && loud ? top : q / (cols - 1) <= at ? done : rest;
+        const here = q === Math.round(at * (cols - 1)); // the playhead: one silver line through all the lanes
+        if (here) { pen.globalAlpha = 1; pen.fillStyle = top; for (let r = -2; r <= 2; r++) pen.fillText('|', (q + .5) * cw, H / 2 + r * ch); continue; }
+        pen.fillStyle = colour; pen.globalAlpha = loud ? 1 : .4;
         const text = !loud ? '.' : RAMP[Math.min(7, Math.floor(h * 8))];
         for (let r = -tall; r <= tall; r++) {
-          pen.globalAlpha = (q / (cols - 1) <= at || lift > .45 ? 1 : .6) * (loud ? 1 : .5);
           pen.fillText(r ? (tall === 2 && Math.abs(r) === 2 ? (r < 0 ? '.' : "'") : ':') : text, (q + .5) * cw, H / 2 + r * ch);
         }
       }

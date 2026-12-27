@@ -4,7 +4,7 @@
 
      title       — display name
      year        — year shown on the card
-     group       — "fortnite" (poster wall, first one is the big one) | "older" (one band each)
+     group       — "fortnite" (the first one is the big one) | "older" (one row per year)
      blurb       — one or two sentences
      stat        — (optional) e.g. "121.9K minutes played"
      image       — picture in assets/work/, at least 1000 px wide if there is one

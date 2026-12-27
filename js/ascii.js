@@ -1,6 +1,7 @@
 /* ════════════════════════════════════════════════════════════════
    Pictures drawn in coloured characters: the car on the first screen
-   (.hero-car) and the portrait in About (.portrait).
+   (.hero-car), the 11 cars in the AI section (.lineup) and the portrait
+   in About (.portrait).
 
    The picture is cut into cells the
    size of one character. In every cell six spots are measured and compared
@@ -12,8 +13,9 @@
    prefers-reduced-motion it only moves when the visitor moves it. Without JavaScript the plain
    picture shows.
    ════════════════════════════════════════════════════════════════ */
-function asciiPicture(box, follow) {
+function asciiPicture(box, follow, wait) {
   'use strict';
+  wait = wait || 0;
   const img = box.querySelector('img'), canvas = document.createElement('canvas');
   const pen = canvas.getContext('2d'), FACE = '"Overpass Mono", Consolas, Menlo, monospace';
   const PASS = 5200, WAIT = 5200; // the light takes this long to cross, then rests, in milliseconds
@@ -72,8 +74,8 @@ function asciiPicture(box, follow) {
 
   function put(c, glow) {
     // the brightest spot in the cell sets the level, the others are pushed away from it so edges stay sharp
-    // (the portrait by day works the other way round, like ink on paper: dark lines get the heavy letters)
-    const ink = day && follow, v = c.lit.map((l, k) => c.solid[k] * Math.min(1, ink ? .12 + Math.pow(1 - l, 1.3) * (.95 + .6 * glow) : .2 + l * (.78 + 1.5 * glow)));
+    // (the portrait and the small cars by day work the other way round, like ink on paper: dark lines get the heavy letters)
+    const ink = day && (follow || wait), v = c.lit.map((l, k) => c.solid[k] * Math.min(1, ink ? .12 + Math.pow(1 - l, 1.3) * (.95 + .6 * glow) : .2 + l * (.78 + 1.5 * glow)));
     const top = Math.max(...v) + .001;
     let best = 9, text = ' ';
     for (const s of shapes) {
@@ -110,8 +112,8 @@ function asciiPicture(box, follow) {
   function tick(t) {
     requestAnimationFrame(tick);
     if (!seen || t - last < 40) return;
-    last = t; begin = begin || t + 900;
-    const age = (t - begin) % (PASS + WAIT);
+    last = t; begin = begin || (wait ? 1 : t + 900); // the cars in a row share one light, which goes from car to car
+    const age = (t - begin + (wait ? PASS + WAIT - wait : 0)) % (PASS + WAIT);
     draw(age < 0 || age > PASS ? -9 : -.3 + age / PASS * 1.8);
   }
   function theme() { day = document.documentElement.dataset.theme === 'light'; cells.forEach(c => { c.was = -1; }); if (cells.length) draw(-9); }
@@ -134,3 +136,5 @@ function asciiPicture(box, follow) {
 }
 asciiPicture(document.querySelector('.hero-car'));
 asciiPicture(document.querySelector('.portrait'), true);
+// one light for the whole row, so each car gets it a little after the one before
+document.querySelectorAll('.lineup span').forEach((el, i) => asciiPicture(el, false, 1 + i * 420));

@@ -12,8 +12,9 @@
     <article class="game" id="${slug(g.title)}" style="--game:${esc(g.colour)}">
       <div class="game-pic">${picture(g)}</div>
       <div class="game-text">
+        <span class="year">${g.year}</span>
         <h3>${esc(g.title)}</h3>
-        <p>${g.year}. ${esc(g.blurb)}${g.stat ? ` ${esc(g.stat)}.` : ''}</p>
+        <p>${esc(g.blurb)}${g.stat ? ` ${esc(g.stat)}.` : ''}</p>
         <div class="actions">
           <a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener" aria-label="${esc(g.linkLabel + ': ' + g.title)}">${esc(g.linkLabel)}</a>
           ${g.islandCode ? `<button class="code" type="button" data-code="${esc(g.islandCode)}">${esc(g.islandCode)}</button>` : ''}
@@ -68,7 +69,7 @@
   tabs.forEach((t, i) => t.addEventListener('click', () => {
     tabs.forEach(o => o.setAttribute('aria-pressed', String(o === t)));
     const pic = build.querySelectorAll('.build-view img');
-    pic[i].loading = 'eager'; only(pic, i); only(build.querySelectorAll('.build-cap p'), i);
+    pic[i].loading = 'eager'; only(pic, i); if (window.fromText) fromText(pic[i].parentElement, pic[i]); only(build.querySelectorAll('.build-cap p'), i);
   }));
 
   /* ── Videos: play while on screen, unless paused or reduced motion ── */
