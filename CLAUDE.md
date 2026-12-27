@@ -20,7 +20,7 @@ This repo is public, so never put private details here (exact birthday, address,
 | File | What it holds |
 |---|---|
 | `index.html` | All sections and most of the text |
-| `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own colour. Field guide at the top of the file |
+| `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own title colour. Field guide at the top of the file |
 | `js/ascii.js` | The car on the first screen, drawn in coloured characters from `assets/work/hero-car.webp`. Explained at the top of the file |
 | `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, the near-miss demo, trailer sound. Numbers come from the game's own files |
 | `js/drive.js` | The old drivable road. Not loaded by the site since the CUT UP redesign |
@@ -35,8 +35,10 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
 
 ## Look and tone
 
-- The site is about the developer, not one game. Base look: peach and dark ink, from the avatar. **Racing styling (night
-  road, HUD green, Anton lettering) stays inside `#cut-up`**, which is dark in both themes. Each big game section brings its own colours.
+- The site is about the developer, not one game. **Lettering and colours come from the ASCII car**, asked for by Vlad: everything is set in
+  Overpass Mono (the letters the car is drawn with), silver text on dark ink, and the car's violet as the only accent. By day: the
+  avatar's peach with dark violet. No second font and no big fields of colour: a game's own colour shows in its pictures and title.
+- **CUT UP's green and the Anton lettering are its HUD**, only used inside its pictures. `#cut-up` is dark in both themes.
 - **First screen: one car in coloured ASCII on plain dark ink, with the headline beside it and empty space around both.** Vlad asked for
   futuristic noir with ASCII. He turned down a black and white version ("corny"), ASCII in five places ("randomly thrown around") and
   words, ASCII and footage together on the first screen ("too much going on"). Keep it to one subject and one quiet movement (a light
@@ -72,6 +74,6 @@ After launch, make the `.cutup-out` text permanent, remove `.cutup-soon`, and de
 the page description at the top of `index.html`, the Would You Rather section, and `js/games.js` (update the "checked" date there).
 "Players at once" means the all-time peak. If the site can't be reached, say so and change nothing.
 
-**Add a game:** add an entry to `js/games.js` with a picture in `assets/work/games/` and its own `bg` and `ink` colours, then update the game counts on the first screen.
+**Add a game:** add an entry to `js/games.js` with a picture in `assets/work/games/` and its own `colour`, then update the game counts on the first screen.
 
 **Links used on the site:** X `@VladDev_`, Fortnite `@vladdev`, GitHub and itch.io `vlad94568`, LinkedIn `vlad-ivanov25`, TikTok `@vlad__dev` (https://www.tiktok.com/@vlad__dev).

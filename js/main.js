@@ -9,7 +9,7 @@
     ? `<video class="auto" muted loop playsinline preload="none" poster="${esc(g.image)}" aria-label="${esc(g.title)} being played"><source src="${esc(g.video)}" type="video/mp4"></video><button class="video-btn" type="button">Play</button>`
     : `<a href="${esc(g.link)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(g.image)}" alt="" loading="lazy"></a>`;
   const card = g => `
-    <article class="game" id="${slug(g.title)}" style="--game:${esc(g.bg)};--game-ink:${esc(g.ink)}">
+    <article class="game" id="${slug(g.title)}" style="--game:${esc(g.colour)}">
       <div class="game-pic">${picture(g)}</div>
       <div class="game-text">
         <h3>${esc(g.title)}</h3>
