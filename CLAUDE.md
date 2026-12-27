@@ -29,6 +29,7 @@ This repo is public, so never put private details here (exact birthday, address,
 | `js/main.js` | Cards, theme button, copy buttons, car slider, build steps, video autoplay |
 | `css/style.css` | All styles. Theme colours are the variables at the top |
 | `assets/work/` | Pictures and videos in use. `og.jpg` is the link preview (1200x630) |
+| `assets/work/cut-up-gameplay-phone.mp4` | Smaller copy of `cut-up-gameplay.mp4` for phones. If the clip changes, remake both |
 | `assets/work/near/` | Pictures of the old near-miss demo, not loaded now. Don't delete without asking |
 | `assets/drive/` | Car sprites for the old road (`drive.js`), not loaded now. Don't delete without asking |
 | `assets/screenshots/`, `assets/thumbnails/` | Old originals, not loaded by the site. Don't delete without asking |

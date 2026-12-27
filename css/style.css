@@ -253,7 +253,7 @@ main > section::before, .follow::before { content: ""; position: absolute; z-ind
 [data-theme="light"] .crowd-sides button:first-child { --side: #1f3fb5; }
 [data-theme="light"] .crowd-sides button:last-child { --side: #a8152c; }
 .crowd-sides button:first-child::before { content: "<-- "; }
-.crowd-sides button:last-child::after { content: " -->"; }
+.crowd-sides button:last-child::after { content: " -->"; white-space: nowrap; }
 .crowd-sides button:is(:hover, [aria-pressed="true"]) { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; }
 .crowd canvas { width: 100%; height: 150px; margin-top: 6px; cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 26px; }
@@ -379,9 +379,11 @@ main > section::before, .follow::before { content: ""; position: absolute; z-ind
   .years .game-pic { order: 0; }
   .years { gap: 70px; }
   .crowd-sides { gap: 10px; }
+  .clip span { padding: 3px 7px 1px; font-size: 13px; white-space: nowrap; }
   .compare-line::after { width: 40px; height: 40px; margin: -20px; }
 }
 @media (max-width: 350px) {
+  .crowd-sides button:last-child::after { content: none; } /* no room for the arrow */
   .nav-brand { font-size: .85rem; }
   .nav-links { gap: 9px; font-size: .95rem; }
 }
