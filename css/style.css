@@ -20,14 +20,15 @@
   --in: 76px;          /* from the line to the content */
   color-scheme: dark;
 }
+/* by day the same colours swap places: the ink is printed on the silver */
 [data-theme="light"] {
-  --bg: #fbb092;
-  --raised: #fdbea4;
-  --text: #251033;
-  --soft: #553047;
-  --accent: #4b1f9e;
-  --btn: #4b1f9e;
-  --btn-text: #fff1ea;
+  --bg: #ebe6ee;
+  --raised: #d6cbe2;
+  --text: #170c0d;
+  --soft: #54465c;
+  --accent: #5a20c8;   /* the paint, dark enough to read on silver */
+  --btn: #5a20c8;
+  --btn-text: #ffffff;
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -271,7 +272,7 @@ main > section::before, .follow::before { content: ""; position: absolute; z-ind
 .game-pic :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
 .year { display: inline-block; color: var(--soft); font-weight: 600; line-height: 1.2; }
 .game h3 { margin-top: 4px; font: 700 1.35rem/1.2 var(--mono); color: var(--game); }
-[data-theme="light"] .game h3 { color: var(--text); }
+[data-theme="light"] .game h3 { color: var(--game-day, var(--text)); }
 .game p { margin-top: 8px; max-width: 36em; line-height: 1.5; }
 .game .actions { margin-top: 10px; }
 
