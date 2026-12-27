@@ -21,7 +21,7 @@ This repo is public, so never put private details here (exact birthday, address,
 |---|---|
 | `index.html` | All sections and most of the text |
 | `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own colour. Field guide at the top of the file |
-| `js/ascii.js` | The first screen: each game goes from words, to a picture drawn in characters, to the real footage. Settings are explained at the top of the file |
+| `js/ascii.js` | The car on the first screen, drawn in coloured characters from `assets/work/hero-car.webp`. Explained at the top of the file |
 | `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, the near-miss demo, trailer sound. Numbers come from the game's own files |
 | `js/drive.js` | The old drivable road. Not loaded by the site since the CUT UP redesign |
 | `js/music.js` | The NEON TIDE player; the lanes are measured loudness per instrument |
@@ -35,14 +35,12 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
 
 ## Look and tone
 
-- The site is about the developer, not one game. **Look: futuristic noir with ASCII pictures, in colour**, asked for by Vlad. The one idea:
-  he gives words and a game comes out. The first screen shows exactly that, left to right, for each of his games. The words are the
-  game's own description, taken from the page.
-- **ASCII lives on the first screen only.** Vlad turned down a version with it in five places ("randomly thrown around"), and a black and
-  white noir version as corny. No falling code, fake terminals, neon glow, scanlines or monospace labels.
-- Everything else follows from that screen: headings in Overpass Mono (the letters that draw the picture), text in Overpass, a dark ink
-  page with the avatar's peach (the other way round by day). The games bring all other colour.
-- **Racing styling (HUD green, Anton lettering) stays inside `#cut-up`**, which is dark in both themes. Each big game section brings its own colours.
+- The site is about the developer, not one game. Base look: peach and dark ink, from the avatar. **Racing styling (night
+  road, HUD green, Anton lettering) stays inside `#cut-up`**, which is dark in both themes. Each big game section brings its own colours.
+- **First screen: one car in coloured ASCII on plain dark ink, with the headline beside it and empty space around both.** Vlad asked for
+  futuristic noir with ASCII. He turned down a black and white version ("corny"), ASCII in five places ("randomly thrown around") and
+  words, ASCII and footage together on the first screen ("too much going on"). Keep it to one subject and one quiet movement (a light
+  passing over the car), and use ASCII nowhere else.
 - The first screen stays simple. Vlad removed a "play" button from it.
 - Text sounds like a person: short, specific, first person. No hype and no filler.
 - **AI is shown proudly and honestly.** Current work is built with Claude and Vlad directs. Never write "by hand" or "I coded

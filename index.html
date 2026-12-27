@@ -12,14 +12,14 @@
   <meta property="og:image" content="https://vlad94568.github.io/Website/assets/work/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The words: I'm Vlad, and I build games. Behind them, lines of text turn into a car drawn in characters, and then into the real game.">
+  <meta property="og:image:alt" content="The words: I'm Vlad, and I build games. Next to them, a violet car drawn in coloured text characters.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@VladDev_">
-  <meta name="theme-color" content="#0c0b12">
+  <meta name="theme-color" content="#170c0d">
   <link rel="icon" type="image/webp" href="assets/pfp-192.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@700&display=swap" rel="stylesheet">
   <script>
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
   </script>
@@ -28,7 +28,7 @@
 <body>
 <a class="skip" href="#cut-up">Skip to the games</a>
 
-<!-- ── First screen: words on the left, the finished game on the right (js/ascii.js) ── -->
+<!-- ── First screen: who, and one car drawn in text (js/ascii.js) ── -->
 <header class="hero" id="top">
   <nav class="nav" aria-label="Sections">
     <a class="nav-brand" href="#top" aria-label="VladDev"><img src="assets/pfp-192.webp" alt="" width="192" height="192"><span>VladDev</span></a>
@@ -40,29 +40,13 @@
       <button id="theme-toggle" type="button">Day</button>
     </div>
   </nav>
-  <!-- one picture per name in .hero-games, in the same order -->
-  <div class="scene" role="img" aria-label="One picture in three stages. On the left the words that describe a game, in the middle the same letters drawing the game in colour, on the right the finished game.">
-    <video muted loop playsinline preload="auto" poster="assets/work/hero-night.webp" width="1280" height="720"><source src="assets/work/hero-night.mp4" type="video/mp4"></video>
-    <video muted loop playsinline preload="none" poster="assets/work/wyr-poster.webp" width="960" height="540"><source src="assets/work/wyr.mp4" type="video/mp4"></video>
-    <img src="assets/work/hero-boxfights.webp" alt="">
-    <img src="assets/work/hero-squid.webp" alt="">
-    <img src="assets/work/hero-rally.webp" alt="">
-    <img src="assets/work/bricks.webp" alt="">
-    <canvas aria-hidden="true"></canvas>
-  </div>
   <div class="hero-text">
-    <h1>I'm Vlad, and I&nbsp;build&nbsp;games.</h1>
-    <p>These days I build them with AI. Claude writes the code and runs the tools, and I direct it. <span class="cutup-soon">Nine games are out so far, and the five on Fortnite have</span><span class="cutup-out" hidden>Ten games are out so far, and the six on Fortnite have</span> been played for 371,600 minutes.</p>
+    <div>
+      <h1>I'm Vlad, and I&nbsp;build&nbsp;games.</h1>
+      <p>These days I build them with AI. Claude writes the code and runs the tools, and I direct it. <span class="cutup-soon">Nine games are out so far, and the five on Fortnite have</span><span class="cutup-out" hidden>Ten games are out so far, and the six on Fortnite have</span> been played for 371,600 minutes.</p>
+    </div>
+    <div class="hero-car"><img src="assets/work/hero-car.webp" alt="The violet coupe from CUT UP, drawn in coloured text characters" width="1083" height="618"></div>
   </div>
-  <nav class="hero-games" aria-label="Jump to a game">
-    <a href="#cut-up" data-say=".open-text p, #cut-up .beat p" data-focus="50 50" data-gain="1.6">CUT UP</a>
-    <a href="#would-you-rather" data-say=".wyr-text p" data-focus="50 50">Would You Rather</a>
-    <a href="#instant-1v1-boxfights" data-say="#instant-1v1-boxfights p" data-focus="62 40">1v1 Boxfights</a>
-    <a href="#squid-loop" data-say="#squid-loop p" data-focus="50 45">Squid Loop</a>
-    <a href="#parkour-rally" data-say="#parkour-rally p" data-focus="50 45">Parkour Rally</a>
-    <a href="#bricks" data-say="#bricks p" data-focus="50 75">BRICKS</a>
-    <button class="hero-pause" type="button">Pause</button>
-  </nav>
 </header>
 
 <main>
@@ -258,10 +242,7 @@
   <!-- ── About ────────────────────────────────────────────────── -->
   <section class="about" id="about">
     <div class="wrap about-grid">
-      <div>
-        <h2>About</h2>
-        <div class="portrait"><img src="assets/pfp.png" alt="Cartoon portrait of Vlad looking unimpressed" width="400" height="400" loading="lazy"></div>
-      </div>
+      <h2>About</h2>
       <div>
         <p>I'm Vlad Ivanov, <span id="age">18</span>, a computer science freshman at Cal Poly Pomona. I started writing code at seven and put out my first game in 2018, a brick shooter in pure Python.</p>
         <p>Back then I wrote every line myself, first in Python, then in Unity. Now I work in UEFN with AI doing most of the building, and I spend my time on what the game should be and whether it's any good.</p>
