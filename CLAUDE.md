@@ -82,10 +82,6 @@ Remove all of it before a clip or screenshot goes on the site. Raw footage, Blen
 
 ## Common jobs
 
-**CUT UP launches** (needs the official island code): put it in `CUT_UP_CODE` at the top of `js/garage.js`. That shows the
-play buttons and the code, and changes "coming soon" and the game counts. Until then nothing on the site may say CUT UP is out.
-After launch, make the `.cutup-out` text permanent, remove `.cutup-soon`, and delete this job.
-
 **Update play stats:** source is https://fortnite.gg/creator/vladdev. The numbers appear in the first screen (total minutes),
 the page description at the top of `index.html`, the Would You Rather section, and `js/games.js` (update the "checked" date there).
 "Players at once" means the all-time peak. If the site can't be reached, say so and change nothing.

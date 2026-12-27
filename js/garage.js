@@ -11,11 +11,6 @@
      top    — top speed in km/h
    ════════════════════════════════════════════════════════════════ */
 
-/* ── CUT UP release switch ──
-   Empty = not out yet: no play button, no code. On release day put the island
-   code between the quotes and the whole page switches over. */
-const CUT_UP_CODE = "";
-
 const CARS = [
   { id: "ct", name: "Hot Hatch",      price: 0,      level: 1,  to100: 5.5, top: 240 },
   { id: "mc", name: "Muscle Coupe",   price: 8000,   level: 2,  to100: 5.1, top: 245 },
@@ -34,14 +29,6 @@ const CARS = [
   'use strict';
   const $ = id => document.getElementById(id);
   const num = n => n.toLocaleString('en-US');
-
-  /* ── Release switch ── */
-  if (CUT_UP_CODE) {
-    document.querySelectorAll('.cutup-soon').forEach(e => { e.hidden = true; });
-    document.querySelectorAll('.cutup-out').forEach(e => { e.hidden = false; });
-    document.querySelectorAll('.cutup-link').forEach(a => { a.href = 'https://www.fortnite.com/@vladdev/' + CUT_UP_CODE; });
-    document.querySelectorAll('.cutup-out .code').forEach(b => { b.dataset.code = b.textContent = CUT_UP_CODE; });
-  }
 
   /* ── Garage ── */
   const big = $('garage-car'), list = $('garage-list');

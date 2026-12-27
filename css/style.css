@@ -161,7 +161,7 @@ main > section::before, .follow::before { content: ""; position: absolute; z-ind
 .end .wrap { position: relative; z-index: 1; width: auto; margin: 0; padding: 200px 24px 56px clamp(20px, 3vw, 44px); }
 .end p { font-size: 1.2rem; font-weight: 600; }
 .end-code { display: block; min-width: 0; margin: 2px 0 20px; font: 700 clamp(2.2rem, 8vw, 6rem)/1.15 var(--mono); letter-spacing: -.045em; text-align: left; }
-.end-code::after { font: 700 1.15rem/1 var(--mono); margin-left: 1em; vertical-align: middle; }
+.end-code::after { font: 700 1.15rem/1 var(--mono); letter-spacing: normal; margin-left: 1em; vertical-align: middle; }
 
 /* ── AI workflow ── */
 .ai { overflow-x: clip; padding: 150px 0 170px; }
@@ -354,7 +354,8 @@ main > section::before, .follow::before { content: ""; position: absolute; z-ind
   .garage-info dl { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .end { min-height: 86vh; min-height: 86svh; }
   .end img { object-position: 49% 50%; }
-  .end-code { font-size: 13vw; }
+  .end p { font-size: min(1.2rem, 4.6vw); }
+  .end-code { font-size: 9.9vw; }
   .end::after { background: linear-gradient(var(--bg), transparent 22% 34%, rgba(23, 12, 13, .9) 66%); }
   .end-code::after { display: block; margin: 8px 0 0; }
   .nav { padding-block: 14px; }
