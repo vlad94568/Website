@@ -20,13 +20,16 @@ This repo is public, so never put private details here (exact birthday, address,
 | File | What it holds |
 |---|---|
 | `index.html` | All sections and most of the text |
-| `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own colour. Field guide at the top of the file |
-| `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, the near-miss demo, trailer sound. Numbers come from the game's own files |
+| `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own title colour. Field guide at the top of the file |
+| `js/ascii.js` | The car on the first screen (`assets/work/hero-car.webp`), the 11 cars in the AI section and the portrait in About (`assets/work/portrait.webp`), drawn in coloured characters. Explained at the top of the file |
+| `js/play.js` | The page's idea in motion: pictures that arrive as text, the words on the line, the crowd in Would You Rather, the AI map |
+| `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, trailer sound. Numbers come from the game's own files |
 | `js/drive.js` | The old drivable road. Not loaded by the site since the CUT UP redesign |
-| `js/music.js` | The NEON TIDE player; the lanes are measured loudness per instrument |
+| `js/music.js` | The NEON TIDE player; the lanes are measured loudness per instrument, drawn in characters |
 | `js/main.js` | Cards, theme button, copy buttons, car slider, build steps, video autoplay |
 | `css/style.css` | All styles. Theme colours are the variables at the top |
 | `assets/work/` | Pictures and videos in use. `og.jpg` is the link preview (1200x630) |
+| `assets/work/near/` | Pictures of the old near-miss demo, not loaded now. Don't delete without asking |
 | `assets/drive/` | Car sprites for the old road (`drive.js`), not loaded now. Don't delete without asking |
 | `assets/screenshots/`, `assets/thumbnails/` | Old originals, not loaded by the site. Don't delete without asking |
 
@@ -34,8 +37,26 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
 
 ## Look and tone
 
-- The site is about the developer, not one game. Base look: peach and dark ink, from the avatar. **Racing styling (night
-  road, HUD green, Anton lettering) stays inside `#cut-up`**, which is dark in both themes. Each big game section brings its own colours.
+- The site is about the developer, not one game. **Lettering and colours come from the ASCII car**, asked for by Vlad: everything is set in
+  Overpass Mono (the letters the car is drawn with), silver text on dark ink, and the car's violet as the only accent. By day: the
+  avatar's peach with dark violet. No second font and no big fields of colour: a game's own colour shows in its pictures and title.
+- **CUT UP's green and the Anton lettering are its HUD**, only used inside its pictures. `#cut-up` is dark in both themes.
+- **First screen: one car in coloured ASCII on plain dark ink, with the headline beside it and empty space around both.** Vlad asked for
+  futuristic noir with ASCII. He turned down a black and white version ("corny"), ASCII in five places ("randomly thrown around") and
+  words, ASCII and footage together on the first screen ("too much going on"). Keep it to one subject and one quiet movement (a light
+  passing over the car).
+- **The page's one idea: everything starts as text and turns into a game.** Vlad found single ASCII pieces per section not enough of an
+  identity and gave permission to change the design a lot. So: one line of characters (`.rail`) runs down the page like the lines of the
+  AI map and joins every heading; every game picture arrives as characters, then the light from the first screen turns it into the real
+  picture, once, in about a second. New parts should hang on that line and use the same transition, not add another effect.
+- The line never stops: big pictures start to the right of it and run to the screen's edge. Every section opens with a double rule across the
+  page, a big title and a change of background, because Vlad couldn't tell where one ended.
+- He cut the near-miss visual ("dosent add much"). The 11 cars swipe between ASCII and the real car, and dragging the wireframe slider
+  turns the car around the handle into characters. Both were his ideas.
+- ASCII never stays over game footage. Everything works by touch, stops off screen, and stands still with `prefers-reduced-motion`.
+- Buttons are words with a dashed arrow (`.btn`), not filled or outlined boxes: Vlad said "buttons like that just aren't it". Things to pick
+  from (the build steps) look like the boxes on the AI map, because plain words didn't read as clickable.
+- He cut a drivable text road from CUT UP ("adds nothing of value"). Don't bring it back.
 - The first screen stays simple. Vlad removed a "play" button from it.
 - Text sounds like a person: short, specific, first person. No hype and no filler.
 - **AI is shown proudly and honestly.** Current work is built with Claude and Vlad directs. Never write "by hand" or "I coded
@@ -67,6 +88,6 @@ After launch, make the `.cutup-out` text permanent, remove `.cutup-soon`, and de
 the page description at the top of `index.html`, the Would You Rather section, and `js/games.js` (update the "checked" date there).
 "Players at once" means the all-time peak. If the site can't be reached, say so and change nothing.
 
-**Add a game:** add an entry to `js/games.js` with a picture in `assets/work/games/` and its own `bg` and `ink` colours, then update the game counts on the first screen.
+**Add a game:** add an entry to `js/games.js` with a picture in `assets/work/games/` and its own `colour`, then update the game counts on the first screen.
 
-**Links used on the site:** X `@VladDev_`, Fortnite `@vladdev`, GitHub and itch.io `vlad94568`, LinkedIn `vlad-ivanov25`, TikTok `@vlad__dev` (https://www.tiktok.com/@vlad__dev).
+**Links used on the site:** X `@VladDev_`, Fortnite `@vladdev`, GitHub and itch.io `vlad94568`, LinkedIn `vlad-ivanov25`, TikTok `@vlad_devv` (https://www.tiktok.com/@vlad_devv).
