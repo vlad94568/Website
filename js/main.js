@@ -64,13 +64,19 @@
   range.addEventListener('input', () => cmp.style.setProperty('--cut', range.value + '%'));
 
   /* ── Car build steps ── */
-  const build = document.getElementById('build'), tabs = [...build.querySelectorAll('button')];
+  const build = document.getElementById('build'), tabs = [...build.querySelectorAll('.build-tabs button')];
   const only = (list, i) => [...list].forEach((el, n) => { el.hidden = n !== i; });
-  tabs.forEach((t, i) => t.addEventListener('click', () => {
-    tabs.forEach(o => o.setAttribute('aria-pressed', String(o === t)));
+  const next = document.getElementById('build-next');
+  const step = i => {
+    tabs.forEach((o, n) => o.setAttribute('aria-pressed', String(n === i)));
     const pic = build.querySelectorAll('.build-view img');
-    pic[i].loading = 'eager'; only(pic, i); if (window.fromText) fromText(pic[i].parentElement, pic[i]); only(build.querySelectorAll('.build-cap p'), i);
-  }));
+    pic[i].loading = 'eager'; only(pic, i); if (window.fromText) fromText(pic[i].parentElement, pic[i]);
+    only(build.querySelectorAll('.build-cap p'), i);
+    const n = (i + 1) % tabs.length;
+    next.textContent = n ? 'Next: ' + tabs[n].textContent : 'Back to the start'; next.dataset.i = n;
+  };
+  tabs.forEach((t, i) => t.addEventListener('click', () => step(i)));
+  next.addEventListener('click', () => step(+next.dataset.i || (next.dataset.i ? 0 : 1)));
 
   /* ── Videos: play while on screen, unless paused or reduced motion ── */
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;

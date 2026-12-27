@@ -23,12 +23,13 @@ This repo is public, so never put private details here (exact birthday, address,
 | `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own title colour. Field guide at the top of the file |
 | `js/ascii.js` | The car on the first screen (`assets/work/hero-car.webp`), the 11 cars in the AI section and the portrait in About (`assets/work/portrait.webp`), drawn in coloured characters. Explained at the top of the file |
 | `js/play.js` | The page's idea in motion: pictures that arrive as text, the words on the line, the crowd in Would You Rather, the AI map |
-| `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, the near-miss demo, trailer sound. Numbers come from the game's own files |
+| `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, trailer sound. Numbers come from the game's own files |
 | `js/drive.js` | The old drivable road. Not loaded by the site since the CUT UP redesign |
 | `js/music.js` | The NEON TIDE player; the lanes are measured loudness per instrument, drawn in characters |
 | `js/main.js` | Cards, theme button, copy buttons, car slider, build steps, video autoplay |
 | `css/style.css` | All styles. Theme colours are the variables at the top |
 | `assets/work/` | Pictures and videos in use. `og.jpg` is the link preview (1200x630) |
+| `assets/work/near/` | Pictures of the old near-miss demo, not loaded now. Don't delete without asking |
 | `assets/drive/` | Car sprites for the old road (`drive.js`), not loaded now. Don't delete without asking |
 | `assets/screenshots/`, `assets/thumbnails/` | Old originals, not loaded by the site. Don't delete without asking |
 
@@ -48,8 +49,13 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
   identity and gave permission to change the design a lot. So: one line of characters (`.rail`) runs down the page like the lines of the
   AI map and joins every heading; every game picture arrives as characters, then the light from the first screen turns it into the real
   picture, once, in about a second. New parts should hang on that line and use the same transition, not add another effect.
+- The line never stops: big pictures start to the right of it and run to the screen's edge. Every section opens with a double rule across the
+  page, a big title and a change of background, because Vlad couldn't tell where one ended.
+- He cut the near-miss visual ("dosent add much"). The 11 cars swipe between ASCII and the real car, and dragging the wireframe slider
+  turns the car around the handle into characters. Both were his ideas.
 - ASCII never stays over game footage. Everything works by touch, stops off screen, and stands still with `prefers-reduced-motion`.
-- Buttons are words with a dashed arrow (`.btn`). No filled or outlined boxes: Vlad said "buttons like that just aren't it".
+- Buttons are words with a dashed arrow (`.btn`), not filled or outlined boxes: Vlad said "buttons like that just aren't it". Things to pick
+  from (the build steps) look like the boxes on the AI map, because plain words didn't read as clickable.
 - He cut a drivable text road from CUT UP ("adds nothing of value"). Don't bring it back.
 - The first screen stays simple. Vlad removed a "play" button from it.
 - Text sounds like a person: short, specific, first person. No hype and no filler.

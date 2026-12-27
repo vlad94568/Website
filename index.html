@@ -50,7 +50,7 @@
 </header>
 
 <main>
-  <!-- ── CUT UP: trailer, near misses, garage, how it's built, play (js/garage.js) ── -->
+  <!-- ── CUT UP: trailer, scoring, garage, how it's built, play (js/garage.js) ── -->
   <!-- .cutup-soon shows now. .cutup-out shows once CUT_UP_CODE is filled in, at the top of js/garage.js -->
   <section class="cutup" id="cut-up">
     <!-- the trailer starts silent, the Sound button turns the music on -->
@@ -70,23 +70,12 @@
       </div>
     </div>
 
-    <!-- the scoring rule, drawn to scale -->
-    <div class="wrap beat">
-      <h3>Closer pays more</h3>
-      <p>A pass counts from 2 metres away. Under 90 cm it pays double, and under 40 cm it pays triple. Drag the car and see how close that is.</p>
-    </div>
-    <div class="near" id="near" data-tier="near">
-      <div class="near-scene">
-        <canvas id="near-view" width="1600" height="762" role="img" aria-label="A purple coupe and a white van side by side in a wet tunnel at night, seen from the front"></canvas>
-        <div class="near-line" aria-hidden="true"><span id="near-cm"></span></div>
-        <div class="near-hud" aria-hidden="true"><b id="near-word">Near miss</b><span id="near-pay">+30</span></div>
-      </div>
-      <div class="wrap">
-        <input id="near-gap" type="range" min="0" max="240" step="5" value="130" aria-label="How close the car passes the van">
-        <p class="near-note">To scale, at 250 km/h.</p>
-      </div>
-    </div>
+    <!-- the scoring rule, and a run that uses it -->
     <div class="wrap play">
+      <div class="beat">
+        <h3>Closer pays more</h3>
+        <p>A pass counts from 2 metres away. Under 90 cm it pays double, and under 40 cm it pays triple.</p>
+      </div>
       <div class="film">
         <video class="auto" muted loop playsinline preload="none" poster="assets/work/cut-up-gameplay.webp" width="1280" height="720" aria-label="CUT UP gameplay: a white car with blue underglow weaves through highway traffic on a rainy night, seen from behind and from the driver&#39;s seat, chaining near misses for cash"><source src="assets/work/cut-up-gameplay.mp4" type="video/mp4"></video>
         <button class="video-btn" type="button">Play</button>
@@ -203,6 +192,7 @@
         <div class="build-tabs" role="group" aria-label="Build step"><button type="button" data-i="0" aria-pressed="true">Reference</button><button type="button" data-i="1" aria-pressed="false">Shape</button><button type="button" data-i="2" aria-pressed="false">Outline check</button><button type="button" data-i="3" aria-pressed="false">Heatmap</button><button type="button" data-i="4" aria-pressed="false">Reflections</button><button type="button" data-i="5" aria-pressed="false">Finished</button></div>
         <div class="build-view"><img src="assets/work/build/ref.webp" alt="Blue reference picture of a boxy coupe" width="1200" height="800" loading="lazy"><img src="assets/work/build/clay.webp" alt="Grey clay model of the same car" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/outline.webp" alt="Green overlay of model and reference with red and blue edges" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/heat.webp" alt="Model coloured red and blue by how far off the surface is" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/zebra.webp" alt="Model with black and white striped reflections" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/done.webp" alt="Finished violet car" width="1200" height="800" loading="lazy" hidden></div>
         <div class="build-cap" aria-live="polite"><p>The target is an AI picture. There is one for every angle.</p><p hidden>Claude scripts the bare body. I have to approve it here before anything else gets built.</p><p hidden>The model laid over the reference. Where it's red, something is missing. Where it's blue, the model sticks out too far.</p><p hidden>The surface compared with a rough AI-made 3D guide. The red parts have to grow and the blue parts have to shrink.</p><p hidden>Striped reflections show dents and waves that plain paint hides.</p><p hidden>Paint, lamps, wheels and interior. I approve it once more, then Claude puts it in the game.</p></div>
+        <button class="btn build-next" id="build-next" type="button">Next: Shape</button>
       </div>
       <p class="intro">That car took an afternoon to get from picture to game. All 11 cars in CUT UP were made this way.</p>
       <div class="lineup" role="img" aria-label="All 11 CUT UP cars, from a yellow grand tourer and a boxy off-roader to a bronze ducktail coupe"><span><img src="assets/work/cars/01.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/02.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/03.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/05.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/06.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/07.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/08.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/09.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/11.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/12.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/13.webp" alt="" width="400" height="236" loading="lazy"></span></div>
@@ -242,6 +232,10 @@
     <div class="wrap">
       <h2>More on Fortnite</h2>
       <div class="wall" id="grid-fortnite"></div>
+    </div>
+  </section>
+  <section class="more older" id="before-fortnite">
+    <div class="wrap">
       <h2>Before Fortnite</h2>
       <div class="years" id="grid-older"></div>
     </div>

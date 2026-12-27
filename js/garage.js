@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════════
-   CUT UP section: the 11 cars, the near-miss demo, the trailer sound.
+   CUT UP section: the 11 cars and the trailer sound.
    Every number here is copied from the game's own files
-   (cutup_economy, car_stats and highway_score, 2026-12-25).
+   (cutup_economy and car_stats, 2026-12-25).
    If you change the balance in the game, change it here too.
 
      id     — pictures: assets/work/garage/<id>.webp and <id>-s.webp (Blender)
@@ -73,48 +73,6 @@ const CARS = [
     io.disconnect(); CARS.forEach(c => { new Image().src = src(c); });
   }).observe(big);
   show(+(list.querySelector(':checked') || { value: 0 }).value);
-
-  /* ── How close: the game's own rule at 250 km/h, first pass of a run ── */
-  const near = $('near'), gap = $('near-gap');
-  const FAR = +gap.max, STEP = +gap.step;
-  // one Blender picture per STEP cm of gap: assets/work/near/<cm>.webp
-  const view = $('near-view'), pen = view.getContext('2d'), shots = {};
-  function shot(cm) {
-    if (!shots[cm]) {
-      const i = shots[cm] = new Image();
-      i.onload = () => { if (cm === FAR - gap.value) pen.drawImage(i, 0, 0, view.width, view.height); };
-      i.src = `assets/work/near/${cm}.webp`;
-    }
-    return shots[cm];
-  }
-  function pass() {
-    const cm = FAR - gap.value;
-    const tier = cm <= 0 ? 'crash' : cm <= 40 ? 'insane' : cm <= 90 ? 'close' : cm <= 200 ? 'near' : 'none';
-    const [word, pay] = { crash: ['Crash', 'Run over'], insane: ['Insane', '+90'], close: ['Close', '+60'], near: ['Near miss', '+30'], none: ['Too far', '+0'] }[tier];
-    near.style.setProperty('--gap', cm);
-    if (near.dataset.seen) { const i = shot(cm); if (i.complete && i.naturalWidth) pen.drawImage(i, 0, 0, view.width, view.height); }
-    near.dataset.tier = tier;
-    $('near-word').textContent = word; $('near-pay').textContent = pay;
-    $('near-cm').textContent = cm > 0 ? cm + ' cm' : '';
-    gap.setAttribute('aria-valuetext', cm > 0 ? `${cm} centimetres away. ${word}, ${pay} cash` : 'Crash. The run is over');
-  }
-  gap.addEventListener('input', pass);
-  // dragging anywhere on the picture moves the car by the same distance as the finger
-  const scene = near.querySelector('.near-scene');
-  let from = null;
-  scene.addEventListener('pointerdown', e => { if (e.button) return; from = { x: e.clientX, v: +gap.value }; scene.setPointerCapture(e.pointerId); });
-  scene.addEventListener('pointermove', e => {
-    if (!from) return;
-    gap.value = from.v + (e.clientX - from.x) / scene.clientWidth * 629; pass(); // the picture is 629 cm wide at the bumpers
-  });
-  ['pointerup', 'pointercancel'].forEach(n => scene.addEventListener(n, () => { from = null; }));
-  pass();
-  // load the pictures only when the scene is close, the visible one first
-  new IntersectionObserver((e, io) => {
-    if (!e.some(x => x.isIntersecting)) return;
-    io.disconnect(); near.dataset.seen = 1; pass();
-    shot(FAR - gap.value).addEventListener('load', () => { for (let c = 0; c <= FAR; c += STEP) shot(c); }, { once: true });
-  }, { rootMargin: '800px' }).observe(near);
 
   /* ── Trailer sound: off until asked, and never over NEON TIDE ── */
   const trailer = $('trailer'), sound = $('trailer-sound'), song = $('neon');

@@ -54,8 +54,8 @@
      screen passes over it once, and behind the light is the real picture. */
   let match;
   const INK = '#170c0d';
-  // draws `img` as characters on a canvas over `box`; the box's own picture is underneath
-  function cover(box, img, like) {
+  // reads `img` into characters for a canvas that lies over `box`
+  function letters(box, img, like, bright) {
     const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return null;
     match = match || characters(1.6);
     const c = document.createElement('canvas'), p = c.getContext('2d'), k = dpr(), css = W > 1000 ? 9 : W > 500 ? 7 : 5, cw = Math.round(css * k), ch = Math.round(css * 1.6 * k);
@@ -67,25 +67,32 @@
     a.imageSmoothingQuality = 'high'; a.scale(small.width / w, small.height / h);
     a.drawImage(img, (W - img.naturalWidth * z) * pos[0], (H - img.naturalHeight * z) * pos[1], img.naturalWidth * z, img.naturalHeight * z);
     const d = a.getImageData(0, 0, small.width, small.height).data, cells = [], v = [0, 0, 0, 0, 0, 0];
-    p.fillStyle = INK; p.fillRect(0, 0, c.width, c.height);
     p.font = `700 100px ${FACE}`; p.font = `700 ${cw / p.measureText('M').width * 108}px ${FACE}`; p.textAlign = 'center';
     const put = (e, colour) => { p.fillStyle = INK; p.fillRect(e.q * cw, e.r * ch, cw, ch); p.fillStyle = colour; p.fillText(e.text, (e.q + .5) * cw, (e.r + .76) * ch); };
     for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
       let R = 0, G = 0, B = 0;
       for (let n = 0; n < 6; n++) {
         const i = ((r * 3 + (n >> 1)) * small.width + q * 2 + (n & 1)) * 4, x = d[i], y = d[i + 1], b = d[i + 2];
-        v[n] = Math.min(1, (x * .3 + y * .59 + b * .11 + Math.max(x, y, b)) / 460); R += x; G += y; B += b;
+        v[n] = Math.min(1, (x * .3 + y * .59 + b * .11 + Math.max(x, y, b)) / (bright ? 170 : 460)); R += x; G += y; B += b;
       }
-      const m = Math.max(R, G, B) + 1, want = 110 + 145 * Math.min(1, m / 1100), e = { q, r, text: match(v), at: q / cols + r / rows * .18 + Math.random() * .05, s: 0 };
-      cells.push(e); if (e.text !== ' ') put(e, `rgb(${[R, G, B].map(n => Math.round(n / m * want)).join()})`);
+      const m = Math.max(R, G, B) + 1, want = bright ? 170 + 85 * Math.min(1, m / 500) : 110 + 145 * Math.min(1, m / 1100), e = { q, r, text: match(v), colour: `rgb(${[R, G, B].map(n => Math.round(n / m * want)).join()})`, at: q / cols + r / rows * .18 + Math.random() * .05, s: 0 };
+      cells.push(e);
     }
+    return { c, p, cols, cells, put, clear: e => p.clearRect(e.q * cw, e.r * ch, cw, ch) };
+  }
+  // the whole picture as characters, then the light sweeps them away
+  function cover(box, img, like) {
+    const l = letters(box, img, like); if (!l) return null;
+    const { c, p, cells, put, clear } = l;
+    p.fillStyle = INK; p.fillRect(0, 0, c.width, c.height);
+    cells.forEach(e => { if (e.text !== ' ') put(e, e.colour); });
     c.sweep = time => {
       const start = performance.now();
       const step = t => {
         const x = -.05 + (t - start) / time * 1.45;
         for (const e of cells) {
           if (e.s === 0 && e.at < x) { e.s = 1; put(e, '#fff'); }
-          else if (e.s === 1 && e.at < x - .07) { e.s = 2; p.clearRect(e.q * cw, e.r * ch, cw, ch); }
+          else if (e.s === 1 && e.at < x - .07) { e.s = 2; clear(e); }
         }
         if (x < 1.35 && c.isConnected) requestAnimationFrame(step); else { c.remove(); c.width = 0; }
       };
@@ -121,19 +128,63 @@
     });
   });
 
+  /* ── Wireframe / paint slider: while you drag, the car around the handle is
+     characters. The faster the drag, the more of it ── */
+  (function slider() {
+    const box = document.getElementById('compare'), pic = box.querySelector('img'), range = box.querySelector('input'), REST = 0;
+    let l = null, wide = REST, x = .5, raf = 0, last = 0;
+    function make() {
+      if (l) l.c.remove(); l = null;
+      try { l = letters(box, pic, pic, true); } catch (e) { return; }
+      if (!l) return;
+      box.querySelector('.compare-line').before(l.c); draw();
+    }
+    function draw() {
+      if (!l) return;
+      for (const e of l.cells) {
+        const d = Math.abs((e.q + .5) / l.cols - x), n = (e.at * 97) % 1, on = d < wide * (.45 + n * .75), s = !on ? 0 : d < wide * .22 ? 2 : 1;
+        if (e.s === s) continue;
+        e.s = s; if (s) l.put(e, s === 2 ? '#fff' : e.colour); else l.clear(e);
+      }
+    }
+    function tick(t) {
+      const dt = Math.min(.05, (t - last) / 1000); last = t;
+      wide += (REST - wide) * Math.min(1, dt * 2.6); if (wide - REST < .002) wide = REST;
+      draw(); raf = wide > REST ? requestAnimationFrame(tick) : 0;
+      if (!raf && l) l.p.clearRect(0, 0, l.c.width, l.c.height); // no specks left behind
+    }
+    range.addEventListener('input', () => {
+      const to = range.value / 100; wide = calm ? REST : Math.min(.24, wide + .035 + Math.abs(to - x) * 1.2); x = to;
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    });
+    let w = 0;
+    const go = () => { if (pic.complete && pic.naturalWidth && box.clientWidth !== w) { w = box.clientWidth; make(); } };
+    document.fonts.ready.then(() => { go(); pic.addEventListener('load', go); new ResizeObserver(go).observe(box); });
+  })();
+
   /* ════ The line ════
      It runs down the whole page (.rail) and joins the sections, like the lines
      of the AI map. Now and then a word of the work travels down it. */
   (function line() {
-    const rails = [...document.querySelectorAll('main > section, .follow')].map(s => { const r = document.createElement('div'); r.className = 'rail'; r.setAttribute('aria-hidden', 'true'); s.prepend(r); return r; });
+    const rails = [...document.querySelectorAll('.hero, main > section, .follow')].map(s => { const r = document.createElement('div'); r.className = 'rail'; r.setAttribute('aria-hidden', 'true'); s.prepend(r); return r; });
+    // on the first screen it starts just under the text
+    const hero = document.querySelector('.hero'), text = hero.querySelector('.hero-text p');
+    const start = () => { rails[0].style.top = Math.round(text.getBoundingClientRect().bottom - hero.getBoundingClientRect().top + 30) + 'px'; };
+    new ResizeObserver(start).observe(text); new ResizeObserver(start).observe(hero); document.fonts.ready.then(start);
     if (calm) return;
-    const WORDS = ['idea', 'code', 'props', 'music', 'notes'], word = document.createElement('i'), CELL = 15; let n = 0;
+    const WORDS = ['idea', 'code', 'props', 'music', 'notes'], CELL = 15; let n = 0;
+    // a word crosses the whole screen, also where one section ends and the next begins:
+    // every section on screen gets its own copy, cut off at its edges
     function run() {
-      const far = innerHeight, rail = document.hidden ? null : rails.find(r => { const b = r.getBoundingClientRect(); return b.top < far * .4 && b.bottom > far * .6; });
-      if (!rail) { setTimeout(run, 900); return; }
-      const b = rail.getBoundingClientRect(), from = Math.max(0, Math.round((far * .05 - b.top) / CELL) * CELL), steps = Math.min(Math.ceil(far * 1.1 / CELL), Math.floor((b.height - from) / CELL));
-      word.innerHTML = [...WORDS[n++ % WORDS.length]].map(l => `<b>${l}</b>`).join(''); rail.append(word);
-      word.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${from + steps * CELL}px)` }], { duration: Math.max(1, steps) * 52, easing: `steps(${Math.max(1, steps)})` }).onfinish = () => { word.remove(); setTimeout(run, 700); };
+      const far = innerHeight, on = document.hidden ? [] : rails.filter(r => { const b = r.getBoundingClientRect(); return b.top < far * 1.1 && b.bottom > 0; });
+      if (!on.length) { setTimeout(run, 900); return; }
+      const text = [...WORDS[n++ % WORDS.length]].map(l => `<b>${l}</b>`).join(''), steps = Math.ceil(far * 1.15 / CELL);
+      const runs = on.map(r => {
+        const w = document.createElement('i'), from = Math.round((-far * .02 - r.getBoundingClientRect().top) / CELL) * CELL;
+        w.innerHTML = text; r.append(w);
+        return w.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${from + steps * CELL}px)` }], { duration: steps * 52, easing: `steps(${steps})` }).finished.then(() => w.remove());
+      });
+      Promise.all(runs).then(() => setTimeout(run, 700));
     }
     setTimeout(run, 1500);
   })();

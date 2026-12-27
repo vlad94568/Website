@@ -15,14 +15,14 @@
    ════════════════════════════════════════════════════════════════ */
 function asciiPicture(box, follow, wait) {
   'use strict';
-  wait = wait || 0;
+  wait = wait || 0; // set for the cars in the row: they turn into the real car and back, one after the other
   const img = box.querySelector('img'), canvas = document.createElement('canvas');
   const pen = canvas.getContext('2d'), FACE = '"Overpass Mono", Consolas, Menlo, monospace';
   const PASS = 5200, WAIT = 5200; // the light takes this long to cross, then rests, in milliseconds
   // the six spots in a cell: x and y from the top left
   const SPOTS = [[.28, .2], [.72, .2], [.28, .5], [.72, .5], [.28, .8], [.72, .8]], X = 4, Y = 6;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let hand = null, cw, ch, cols, rows, cells = [], shapes, seen = true, day, begin = 0, last = 0;
+  let blank = [], paper = '', hand = null, cw, ch, cols, rows, cells = [], shapes, seen = true, day, begin = 0, last = 0;
 
   const measure = (value, w, h) => SPOTS.map(([sx, sy]) => {
     let sum = 0, n = 0;
@@ -60,11 +60,11 @@ function asciiPicture(box, follow, wait) {
     }
     all.sort((a, b) => a - b);
     const low = all[Math.floor(all.length * .02)], high = all[Math.floor(all.length * .97)];
-    cells = [];
+    cells = []; blank = [];
     for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
       const at = (x, y) => (r * Y + y) * w + q * X + x;
       const solid = measure((x, y) => d[at(x, y) * 4 + 3] / 255, X, Y);
-      if (Math.max(...solid) < .12) continue;
+      if (Math.max(...solid) < .12) { if (wait) blank.push({ q, r, off: -1 }); continue; }
       const lit = measure((x, y) => Math.pow(Math.max(0, Math.min(1, (light[at(x, y)] - low) / (high - low))), .75), X, Y);
       let sum = [0, 0, 0], n = .001;
       for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) { const i = at(x, y) * 4, a = d[i + 3] / 255; for (let k = 0; k < 3; k++) sum[k] += d[i + k] * a; n += a; }
@@ -84,6 +84,7 @@ function asciiPicture(box, follow, wait) {
       if (f < best) { best = f; text = s.text; }
     }
     pen.clearRect(c.q * cw, c.r * ch, cw, ch);
+    if (wait) { pen.fillStyle = paper; pen.fillRect(c.q * cw, c.r * ch, cw, ch); }
     if (text === ' ') return;
     const m = Math.max(...c.hue) + 1, level = c.lit.reduce((a, b) => a + b) / 6;
     const want = ink ? 45 + 120 * level + 40 * glow : day ? 70 + 85 * level + 60 * glow : Math.min(255, 135 + 140 * level + 110 * glow);
@@ -98,6 +99,23 @@ function asciiPicture(box, follow, wait) {
     }
   }
 
+  /* the swipe: x is how far the light has come. Behind it is the real car
+     (the picture under the canvas), or the characters again on the way back */
+  function swipe(x, back) {
+    const reach = c => c.q / cols + c.r / rows * .18 + (c.n = c.n || Math.random() * .07);
+    for (const c of cells) {
+      const d = x - reach(c), real = back ? d < 0 : d > .1, glow = !real && d > 0 && d < .1 ? 1 : 0, now = real ? 2 : glow;
+      if (c.now === now) continue;
+      c.now = now; if (real) pen.clearRect(c.q * cw, c.r * ch, cw, ch); else put(c, glow);
+    }
+    for (const c of blank) {
+      const real = back ? x < reach(c) : x > reach(c) + .1;
+      if (c.off === real) continue;
+      c.off = real; pen.clearRect(c.q * cw, c.r * ch, cw, ch); if (!real) { pen.fillStyle = paper; pen.fillRect(c.q * cw, c.r * ch, cw, ch); }
+    }
+  }
+  const still = () => { if (wait) swipe(-.1); else draw(-9); };
+
   function fit() {
     const dpr = Math.min(devicePixelRatio || 1, 2), W = box.clientWidth, H = W * img.naturalHeight / img.naturalWidth;
     if (!W || !H) return;
@@ -107,21 +125,27 @@ function asciiPicture(box, follow, wait) {
     canvas.width = cols * cw; canvas.height = rows * ch;
     if (!shapes || shapes.ratio !== ch / cw) { characters(); shapes.ratio = ch / cw; }
     pen.font = font(cw); pen.textAlign = 'center';
-    read(); draw(-9);
+    read(); still();
   }
   function tick(t) {
     requestAnimationFrame(tick);
     if (!seen || t - last < 40) return;
-    last = t; begin = begin || (wait ? 1 : t + 900); // the cars in a row share one light, which goes from car to car
-    const age = (t - begin + (wait ? PASS + WAIT - wait : 0)) % (PASS + WAIT);
+    last = t;
+    if (wait) { // characters, swipe, real car, swipe back
+      const age = (t + 20000 - wait) % 9000;
+      if (age < 3400) swipe(-.1); else if (age < 4500) swipe(-.1 + (age - 3400) / 1100 * 1.6); else if (age < 7900) { swipe(1.5); pen.clearRect(0, 0, canvas.width, canvas.height); } else swipe(-.1 + (age - 7900) / 1100 * 1.6, true);
+      return;
+    }
+    begin = begin || t + 900;
+    const age = (t - begin) % (PASS + WAIT);
     draw(age < 0 || age > PASS ? -9 : -.3 + age / PASS * 1.8);
   }
-  function theme() { day = document.documentElement.dataset.theme === 'light'; cells.forEach(c => { c.was = -1; }); if (cells.length) draw(-9); }
+  function theme() { day = document.documentElement.dataset.theme === 'light'; paper = getComputedStyle(box.closest('section, header')).backgroundColor; cells.forEach(c => { c.was = -1; c.now = -1; }); blank.forEach(c => { c.off = -1; }); if (cells.length) still(); }
 
   Promise.all([img.decode(), Promise.race([document.fonts.load('700 20px "Overpass Mono"'), new Promise(r => setTimeout(r, 1500))])]).then(() => {
     theme(); fit(); // throws if the browser won't let a script read the picture: then the picture stays
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', img.alt);
-    img.replaceWith(canvas);
+    if (wait) { if (calm) return; img.after(canvas); canvas.setAttribute('aria-hidden', 'true'); } else img.replaceWith(canvas);
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let wide = box.clientWidth; new ResizeObserver(() => { if (box.clientWidth !== wide) { wide = box.clientWidth; fit(); } }).observe(box);
     new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }).observe(box);
@@ -136,5 +160,5 @@ function asciiPicture(box, follow, wait) {
 }
 asciiPicture(document.querySelector('.hero-car'));
 asciiPicture(document.querySelector('.portrait'), true);
-// one light for the whole row, so each car gets it a little after the one before
-document.querySelectorAll('.lineup span').forEach((el, i) => asciiPicture(el, false, 1 + i * 420));
+// each car swipes a little after the one before
+document.querySelectorAll('.lineup span').forEach((el, i) => asciiPicture(el, false, 1 + i * 170));
