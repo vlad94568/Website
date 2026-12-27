@@ -12,14 +12,14 @@
   <meta property="og:image" content="https://vlad94568.github.io/Website/assets/work/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cartoon portrait of Vlad next to the words: I'm Vlad. I build games. Below, pictures of five of the games.">
+  <meta property="og:image:alt" content="Cartoon portrait of Vlad and the words: I'm Vlad, and I build games. Next to them, a car in a night tunnel drawn in coloured text characters.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@VladDev_">
-  <meta name="theme-color" content="#fbb092">
+  <meta name="theme-color" content="#170c0d">
   <link rel="icon" type="image/webp" href="assets/pfp-192.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@700&display=swap" rel="stylesheet">
   <script>
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
   </script>
@@ -30,6 +30,10 @@
 
 <!-- ── First screen: who, and every kind of game ─────────────── -->
 <header class="hero" id="top">
+  <!-- the picture is redrawn as text by js/ascii.js -->
+  <div class="scene ascii" data-turn="point" data-gain="1.6" data-clear="left">
+    <video class="auto" muted loop playsinline preload="none" poster="assets/work/hero-night.webp" width="960" height="540" aria-label="Night driving from CUT UP, drawn in coloured text characters"><source src="assets/work/hero-night.mp4" type="video/mp4"></video>
+  </div>
   <nav class="nav" aria-label="Sections">
     <a class="nav-brand" href="#top">VladDev</a>
     <div class="nav-links">
@@ -41,21 +45,22 @@
     </div>
   </nav>
   <div class="hero-text">
-    <img src="assets/pfp.png" alt="Cartoon portrait of Vlad looking unimpressed" width="400" height="400">
     <div>
+      <img src="assets/pfp-192.webp" alt="Cartoon portrait of Vlad looking unimpressed" width="192" height="192">
       <h1>I'm Vlad, and I&nbsp;build&nbsp;games.</h1>
       <p>These days I build them with AI. Claude writes the code and runs the tools, and I direct it. <span class="cutup-soon">Nine games are out so far, and the five on Fortnite have</span><span class="cutup-out" hidden>Ten games are out so far, and the six on Fortnite have</span> been played for 371,600 minutes.</p>
     </div>
   </div>
-  <nav class="strips" aria-label="Jump to a game">
-    <a class="strip" href="#cut-up"><video class="auto" muted loop playsinline preload="none" poster="assets/work/hero-cutup.webp" style="object-position:49% 50%"><source src="assets/work/cut-up-strip.mp4" type="video/mp4"></video><span>CUT UP</span></a>
-    <a class="strip" href="#would-you-rather"><video class="auto" muted loop playsinline preload="none" poster="assets/work/wyr-poster.webp"><source src="assets/work/wyr.mp4" type="video/mp4"></video><span>Would You Rather</span></a>
-    <a class="strip" href="#squid-loop"><img src="assets/work/hero-squid.webp" alt="" style="object-position:50% 50%"><span>Squid Loop</span></a>
-    <a class="strip" href="#instant-1v1-boxfights"><img src="assets/work/hero-boxfights.webp" alt="" style="object-position:62% 50%"><span>1v1 Boxfights</span></a>
-    <a class="strip" href="#parkour-rally"><img src="assets/work/hero-rally.webp" alt="" style="object-position:50% 50%"><span>Parkour Rally</span></a>
-    <a class="strip" href="#bricks"><img src="assets/work/bricks.webp" alt="" style="object-position:60% 100%"><span>BRICKS</span></a>
-  </nav>
+  <button class="video-btn hero-pause" type="button">Pause</button>
 </header>
+  <nav class="strips" aria-label="Jump to a game">
+    <a class="strip" href="#cut-up"><span class="ascii" data-turn="whole" data-gain="1.6"><video class="auto" muted loop playsinline preload="none" poster="assets/work/hero-cutup.webp" style="object-position:49% 50%"><source src="assets/work/cut-up-strip.mp4" type="video/mp4"></video></span><span class="strip-name">CUT UP</span></a>
+    <a class="strip" href="#would-you-rather"><span class="ascii" data-turn="whole"><video class="auto" muted loop playsinline preload="none" poster="assets/work/wyr-poster.webp"><source src="assets/work/wyr.mp4" type="video/mp4"></video></span><span class="strip-name">Would You Rather</span></a>
+    <a class="strip" href="#squid-loop"><span class="ascii" data-turn="whole"><img src="assets/work/hero-squid.webp" alt="" style="object-position:50% 50%"></span><span class="strip-name">Squid Loop</span></a>
+    <a class="strip" href="#instant-1v1-boxfights"><span class="ascii" data-turn="whole"><img src="assets/work/hero-boxfights.webp" alt="" style="object-position:62% 50%"></span><span class="strip-name">1v1 Boxfights</span></a>
+    <a class="strip" href="#parkour-rally"><span class="ascii" data-turn="whole"><img src="assets/work/hero-rally.webp" alt="" style="object-position:50% 50%"></span><span class="strip-name">Parkour Rally</span></a>
+    <a class="strip" href="#bricks"><span class="ascii" data-turn="whole"><img src="assets/work/bricks.webp" alt="" style="object-position:60% 100%"></span><span class="strip-name">BRICKS</span></a>
+  </nav>
 
 <main>
   <!-- ── CUT UP: trailer, near misses, garage, how it's built, play (js/garage.js) ── -->
@@ -63,7 +68,9 @@
   <section class="cutup" id="cut-up">
     <!-- the trailer starts silent, the Sound button turns the music on -->
     <div class="open">
+      <div class="ascii" data-turn="scroll" data-gain="1.6" data-night="#07090e">
       <video class="auto" id="trailer" muted loop playsinline preload="none" poster="assets/work/cut-up-trailer.webp" width="1280" height="720" aria-label="CUT UP trailer: a purple coupe with pink underglow races through night traffic and a tunnel, then squeezes between a pickup and a van"><source src="assets/work/cut-up-trailer.mp4" type="video/mp4"></video>
+      </div>
       <div class="open-text">
         <h2><img src="assets/work/cut-up-logo.webp" alt="CUT UP" width="960" height="359"></h2>
         <p><span class="cutup-soon">My next game, coming soon to Fortnite.</span><span class="cutup-out" hidden>My new game on Fortnite.</span> You drive fast through traffic and get paid for almost hitting it.</p>
@@ -250,7 +257,10 @@
   <!-- ── About ────────────────────────────────────────────────── -->
   <section class="about" id="about">
     <div class="wrap about-grid">
-      <h2>About</h2>
+      <div>
+        <h2>About</h2>
+        <div class="portrait ascii" data-turn="point"><img src="assets/pfp.png" alt="Cartoon portrait of Vlad looking unimpressed" width="400" height="400" loading="lazy"></div>
+      </div>
       <div>
         <p>I'm Vlad Ivanov, <span id="age">18</span>, a computer science freshman at Cal Poly Pomona. I started writing code at seven and put out my first game in 2018, a brick shooter in pure Python.</p>
         <p>Back then I wrote every line myself, first in Python, then in Unity. Now I work in UEFN with AI doing most of the building, and I spend my time on what the game should be and whether it's any good.</p>
@@ -279,5 +289,6 @@
 <script src="js/main.js"></script>
 <script src="js/music.js"></script>
 <script src="js/garage.js"></script>
+<script src="js/ascii.js"></script>
 </body>
 </html>

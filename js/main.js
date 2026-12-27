@@ -80,7 +80,8 @@
   document.querySelectorAll('video.auto').forEach(v => {
     if (!motion) v.dataset.stopped = 1;
     io.observe(v);
-    const btn = v.parentElement.querySelector('.video-btn:not(.sound-btn)'), hit = btn || v.closest('.clip');
+    const box = v.closest('.ascii') || v; // js/ascii.js pictures sit one level deeper
+    const btn = box.parentElement.querySelector('.video-btn:not(.sound-btn)'), hit = btn || v.closest('.clip');
     if (!hit) return;
     hit.addEventListener('click', () => {
       if (v.paused) { delete v.dataset.stopped; v.play().catch(() => {}); } else { v.dataset.stopped = 1; v.pause(); }

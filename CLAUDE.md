@@ -21,6 +21,7 @@ This repo is public, so never put private details here (exact birthday, address,
 |---|---|
 | `index.html` | All sections and most of the text |
 | `js/games.js` | The games in "More on Fortnite" and "Before Fortnite", each with its own colour. Field guide at the top of the file |
+| `js/ascii.js` | Redraws the pictures inside `.ascii` as live coloured text that turns into the real picture. Settings are explained at the top of the file |
 | `js/garage.js` | CUT UP section: the 11 cars with prices and speeds, the near-miss demo, trailer sound. Numbers come from the game's own files |
 | `js/drive.js` | The old drivable road. Not loaded by the site since the CUT UP redesign |
 | `js/music.js` | The NEON TIDE player; the lanes are measured loudness per instrument |
@@ -34,8 +35,12 @@ Page order: first screen, CUT UP, Would You Rather, AI workflow, More on Fortnit
 
 ## Look and tone
 
-- The site is about the developer, not one game. Base look: peach and dark ink, from the avatar. **Racing styling (night
-  road, HUD green, Anton lettering) stays inside `#cut-up`**, which is dark in both themes. Each big game section brings its own colours.
+- The site is about the developer, not one game. **Base look: futuristic noir made of ASCII pictures**, asked for by Vlad: always in
+  colour, on the avatar's dark ink at night and its peach by day. The idea behind it: the games are built from text, so the text turns
+  into the game when you point at it, scroll to it, or reach it on a phone. Use it for that and nowhere else.
+- Vlad turned down a black and white noir version as corny. No falling code, fake terminals, neon glow, scanlines or monospace labels.
+- **Racing styling (HUD green, Anton lettering) stays inside `#cut-up`**, which is dark in both themes. The first screen does show CUT UP
+  footage as text. Each big game section brings its own colours.
 - The first screen stays simple. Vlad removed a "play" button from it.
 - Text sounds like a person: short, specific, first person. No hype and no filler.
 - **AI is shown proudly and honestly.** Current work is built with Claude and Vlad directs. Never write "by hand" or "I coded
