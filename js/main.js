@@ -9,12 +9,11 @@
     ? `<video class="auto" muted loop playsinline preload="none" poster="${esc(g.image)}" aria-label="${esc(g.title)} being played"><source src="${esc(g.video)}" type="video/mp4"></video><button class="video-btn" type="button">Play</button>`
     : `<a href="${esc(g.link)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(g.image)}" alt="" loading="lazy"></a>`;
   const card = g => `
-    <article class="game" id="${slug(g.title)}" style="--game:${esc(g.colour)}${g.day ? `;--game-day:${esc(g.day)}` : ''}">
+    <article class="game" id="${slug(g.title)}" style="--game:${esc(g.bg)};--game-ink:${esc(g.ink)}">
       <div class="game-pic">${picture(g)}</div>
       <div class="game-text">
-        <span class="year">${g.year}</span>
         <h3>${esc(g.title)}</h3>
-        <p>${esc(g.blurb)}${g.stat ? ` ${esc(g.stat)}.` : ''}</p>
+        <p>${g.year}. ${esc(g.blurb)}${g.stat ? ` ${esc(g.stat)}.` : ''}</p>
         <div class="actions">
           <a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener" aria-label="${esc(g.linkLabel + ': ' + g.title)}">${esc(g.linkLabel)}</a>
           ${g.islandCode ? `<button class="code" type="button" data-code="${esc(g.islandCode)}">${esc(g.islandCode)}</button>` : ''}
@@ -35,7 +34,7 @@
   const label = () => {
     const light = root.dataset.theme === 'light';
     toggle.textContent = light ? 'Night' : 'Day';
-    document.querySelector('meta[name="theme-color"]').content = light ? '#ebe6ee' : '#170c0d'; // the phone's own bar
+    document.querySelector('meta[name="theme-color"]').content = light ? '#fbb092' : '#4a2723'; // the phone's own bar
     toggle.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
   };
   label();
@@ -71,13 +70,13 @@
   const step = i => {
     tabs.forEach((o, n) => o.setAttribute('aria-pressed', String(n === i)));
     const pic = build.querySelectorAll('.build-view img');
-    pic[i].loading = 'eager'; only(pic, i); if (window.fromText) fromText(pic[i].parentElement, pic[i]);
+    pic[i].loading = 'eager'; only(pic, i);
     only(build.querySelectorAll('.build-cap p'), i);
     const n = (i + 1) % tabs.length;
     next.textContent = n ? 'Next: ' + tabs[n].textContent : 'Back to the start'; next.dataset.i = n;
   };
   tabs.forEach((t, i) => t.addEventListener('click', () => step(i)));
-  next.addEventListener('click', () => step(+next.dataset.i || (next.dataset.i ? 0 : 1)));
+  next.addEventListener('click', () => step(+next.dataset.i));
 
   /* ── Videos: play while on screen, unless paused or reduced motion ── */
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;

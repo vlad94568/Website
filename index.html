@@ -12,14 +12,14 @@
   <meta property="og:image" content="https://vlad94568.github.io/Website/assets/work/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The words: I'm Vlad, and I build games. Next to them, a violet car drawn in coloured text characters.">
+  <meta property="og:image:alt" content="Cartoon portrait of Vlad next to the words: I'm Vlad. I build games. Below, pictures of five of the games.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@VladDev_">
-  <meta name="theme-color" content="#170c0d">
+  <meta name="theme-color" content="#4a2723">
   <link rel="icon" type="image/webp" href="assets/pfp-192.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Overpass+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
   <script>
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
   </script>
@@ -28,10 +28,10 @@
 <body>
 <a class="skip" href="#cut-up">Skip to the games</a>
 
-<!-- ── First screen: who, and one car drawn in text (js/ascii.js) ── -->
+<!-- ── First screen: who ─────────────────────────────────── -->
 <header class="hero" id="top">
   <nav class="nav" aria-label="Sections">
-    <a class="nav-brand" href="#top" aria-label="VladDev"><img src="assets/pfp-192.webp" alt="" width="192" height="192"><span>VladDev</span></a>
+    <a class="nav-brand" href="#top">VladDev</a>
     <div class="nav-links">
       <a href="#cut-up">Games</a>
       <a href="#ai">AI<span class="wide"> workflow</span></a>
@@ -41,11 +41,11 @@
     </div>
   </nav>
   <div class="hero-text">
+    <img src="assets/pfp.png" alt="Cartoon portrait of Vlad looking unimpressed" width="400" height="400">
     <div>
       <h1>I'm Vlad, and I&nbsp;build&nbsp;games.</h1>
-      <p>These days I build them with AI. Claude writes the code and runs the tools, and I direct it. Ten games are out so far, and the six on Fortnite have been played for 371,600 minutes.</p>
+      <p>These days I build them with AI. Claude writes the code and runs the tools, and I direct it. Ten games are out so far, and the six on Fortnite have been played for 373,300 minutes.</p>
     </div>
-    <div class="hero-car"><img src="assets/work/hero-car.webp" alt="The violet coupe from CUT UP, drawn in coloured text characters" width="1119" height="646"></div>
   </div>
 </header>
 
@@ -90,7 +90,7 @@
           <p>There are 11. You start with the Hot Hatch and save up for the rest. Cash also buys upgrades, and there are quests, ranks and a radio in the car.</p>
         </div>
       </div>
-      <div class="garage-show"><img id="garage-car" src="assets/work/garage/ct.webp" alt="Hot Hatch" width="1920" height="900" loading="lazy"></div>
+      <img class="garage-show" id="garage-car" src="assets/work/garage/ct.webp" alt="Hot Hatch" width="1920" height="900" loading="lazy">
       <div class="wrap">
         <div class="garage-info" aria-live="polite">
           <h4 id="garage-name">Hot Hatch</h4>
@@ -130,30 +130,20 @@
     </div>
   </section>
 
-  <!-- ── Would You Rather: it opens with a question. The crowd is drawn in characters (js/play.js) ── -->
+  <!-- ── Would You Rather ─────────────────────────────────────── -->
   <section class="wyr" id="would-you-rather">
-    <div class="wrap">
-      <h2>Would You Rather</h2>
-      <div class="crowd" id="crowd">
-        <div class="crowd-sides" role="group" aria-label="Would you rather">
-          <button type="button" aria-pressed="false">hop everywhere</button>
-          <span>or</span>
-          <button type="button" aria-pressed="false">moonwalk everywhere</button>
-        </div>
-        <canvas aria-hidden="true"></canvas>
+    <div class="wrap wyr-grid">
+      <div class="wyr-video">
+        <video class="auto" id="wyr-video" muted loop playsinline preload="none" poster="assets/work/wyr-poster.webp" width="960" height="540" aria-label="Gameplay from Would You Rather: players crossing hex tiles, spinning platforms and a giant ball"><source src="assets/work/wyr.mp4" type="video/mp4"></video>
+        <button class="video-btn" type="button">Play</button>
       </div>
-      <div class="wyr-grid">
-        <div class="wyr-video">
-          <video class="auto" id="wyr-video" muted loop playsinline preload="none" poster="assets/work/wyr-poster.webp" width="960" height="540" aria-label="Gameplay from Would You Rather: players crossing hex tiles, spinning platforms and a giant ball"><source src="assets/work/wyr.mp4" type="video/mp4"></video>
-          <button class="video-btn" type="button">Play</button>
-        </div>
-        <div class="wyr-text">
-          <p>Stand on the answer you'd pick, then fight the other side in a random minigame. There are 13 of them, with more on the way.</p>
-          <p>At its peak it had 280 players at once, and it's been played for 179.3K minutes.</p>
-          <div class="actions">
-            <a class="btn" href="https://www.fortnite.com/@vladdev/8421-8116-8269" target="_blank" rel="noopener">Play on Fortnite</a>
-            <button class="code" type="button" data-code="8421-8116-8269">8421-8116-8269</button>
-          </div>
+      <div class="wyr-text">
+        <h2>Would You Rather</h2>
+        <p>Stand on the answer you'd pick, then fight the other side in a random minigame. There are 13 of them, with more on the way.</p>
+        <p>At its peak it had 280 players at once, and it's been played for 179.9K minutes.</p>
+        <div class="actions">
+          <a class="btn" href="https://www.fortnite.com/@vladdev/8421-8116-8269" target="_blank" rel="noopener">Play on Fortnite</a>
+          <button class="code" type="button" data-code="8421-8116-8269">8421-8116-8269</button>
         </div>
       </div>
     </div>
@@ -188,10 +178,10 @@
         <div class="build-tabs" role="group" aria-label="Build step"><button type="button" data-i="0" aria-pressed="true">Reference</button><button type="button" data-i="1" aria-pressed="false">Shape</button><button type="button" data-i="2" aria-pressed="false">Outline check</button><button type="button" data-i="3" aria-pressed="false">Heatmap</button><button type="button" data-i="4" aria-pressed="false">Reflections</button><button type="button" data-i="5" aria-pressed="false">Finished</button></div>
         <div class="build-view"><img src="assets/work/build/ref.webp" alt="Blue reference picture of a boxy coupe" width="1200" height="800" loading="lazy"><img src="assets/work/build/clay.webp" alt="Grey clay model of the same car" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/outline.webp" alt="Green overlay of model and reference with red and blue edges" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/heat.webp" alt="Model coloured red and blue by how far off the surface is" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/zebra.webp" alt="Model with black and white striped reflections" width="1200" height="800" loading="lazy" hidden><img src="assets/work/build/done.webp" alt="Finished violet car" width="1200" height="800" loading="lazy" hidden></div>
         <div class="build-cap" aria-live="polite"><p>The target is an AI picture. There is one for every angle.</p><p hidden>Claude scripts the bare body. I have to approve it here before anything else gets built.</p><p hidden>The model laid over the reference. Where it's red, something is missing. Where it's blue, the model sticks out too far.</p><p hidden>The surface compared with a rough AI-made 3D guide. The red parts have to grow and the blue parts have to shrink.</p><p hidden>Striped reflections show dents and waves that plain paint hides.</p><p hidden>Paint, lamps, wheels and interior. I approve it once more, then Claude puts it in the game.</p></div>
-        <button class="btn build-next" id="build-next" type="button">Next: Shape</button>
+        <button class="btn build-next" id="build-next" type="button" data-i="1">Next: Shape</button>
       </div>
       <p class="intro">That car took an afternoon to get from picture to game. All 11 cars in CUT UP were made this way.</p>
-      <div class="lineup" role="img" aria-label="All 11 CUT UP cars, from a yellow grand tourer and a boxy off-roader to a bronze ducktail coupe"><span><img src="assets/work/cars/01.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/02.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/03.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/05.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/06.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/07.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/08.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/09.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/11.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/12.webp" alt="" width="400" height="236" loading="lazy"></span><span><img src="assets/work/cars/13.webp" alt="" width="400" height="236" loading="lazy"></span></div>
+      <div class="lineup" role="img" aria-label="All 11 CUT UP cars, from a yellow grand tourer and a boxy off-roader to a bronze ducktail coupe"><img src="assets/work/cars/01.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/02.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/03.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/05.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/06.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/07.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/08.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/09.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/11.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/12.webp" alt="" width="400" height="236" loading="lazy"><img src="assets/work/cars/13.webp" alt="" width="400" height="236" loading="lazy"></div>
 
       <h3 class="sub">Picking minigames for Would You Rather</h3>
       <p class="intro">Claude pitches ideas and I pick one. Claude builds it and stress tests it with bots, then I play it with friends and decide if it stays. So far 13 have made it in. These are four of them.</p>
@@ -203,8 +193,11 @@
       </div>
       <p class="intro">I cut four others. Maze felt more like a puzzle level than a game show. King of the Crown was boring with only a few players. In Block Party the moving walls never pushed players cleanly. Pig Scramble was unfair for the smaller team, so it got rebuilt as Pig Stampede.</p>
 
+      <div class="split">
+      <div>
       <h3 class="sub">Making the music</h3>
       <p class="intro">Claude can't hear. My music skill has it write songs as code, then mix and master them by measuring the sound, and I listen and tell it how it feels. This is NEON TIDE, the CUT UP lobby song and my favorite so far.</p>
+      </div>
       <div class="player">
         <div class="player-top">
           <button class="btn btn--big" id="neon-play" type="button" aria-label="Play or pause NEON TIDE">Play</button>
@@ -216,6 +209,7 @@
         </div>
         <audio id="neon" src="assets/audio/neon-tide.mp3" preload="none" loop></audio>
       </div>
+      </div>
 
       <h3 class="sub">Writing down what went wrong</h3>
       <p class="intro">AI-generated car meshes looked great from far away and terrible up close, so the car skill now bans them as bodies and no new chat has to learn that again. The violet car was built with that rule the next day.</p>
@@ -225,23 +219,16 @@
 
   <!-- ── Everything else (from js/games.js) ───────────────────── -->
   <section class="more" id="games">
-    <div class="wrap">
-      <h2>More on Fortnite</h2>
-      <div class="wall" id="grid-fortnite"></div>
-    </div>
-  </section>
-  <section class="more older" id="before-fortnite">
-    <div class="wrap">
-      <h2>Before Fortnite</h2>
-      <div class="years" id="grid-older"></div>
-    </div>
+    <h2 class="wrap">More on Fortnite</h2>
+    <div class="wall" id="grid-fortnite"></div>
+    <h2 class="wrap">Before Fortnite</h2>
+    <div class="bands" id="grid-older"></div>
   </section>
 
   <!-- ── About ────────────────────────────────────────────────── -->
   <section class="about" id="about">
     <div class="wrap about-grid">
       <h2>About</h2>
-      <div class="portrait"><img src="assets/work/portrait.webp" alt="Cartoon portrait of Vlad, drawn in coloured text characters" width="400" height="400"></div>
       <div>
         <p>I'm Vlad Ivanov, <span id="age">18</span>, a computer science freshman at Cal Poly Pomona. I started writing code at seven and put out my first game in 2018, a brick shooter in pure Python.</p>
         <p>Back then I wrote every line myself, first in Python, then in Unity, then on my first Fortnite islands. Now I work in UEFN with AI doing most of the building, and I spend my time on what the game should be and whether it's any good.</p>
@@ -262,7 +249,7 @@
       <li><a href="https://vlad94568.itch.io/" target="_blank" rel="noopener">itch.io</a> vlad94568</li>
       <li><a href="https://www.linkedin.com/in/vlad-ivanov25/" target="_blank" rel="noopener">LinkedIn</a> vlad-ivanov25</li>
     </ul>
-    <p class="base"><a href="#top">Back to top</a><span>© 2026 Vlad Ivanov</span></p>
+    <p class="base"><span>© 2026 Vlad Ivanov</span><a href="#top">Back to top</a></p>
   </div>
 </footer>
 
@@ -270,7 +257,5 @@
 <script src="js/main.js"></script>
 <script src="js/music.js"></script>
 <script src="js/garage.js"></script>
-<script src="js/ascii.js"></script>
-<script src="js/play.js"></script>
 </body>
 </html>
