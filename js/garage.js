@@ -40,7 +40,7 @@ const CARS = [
     const c = CARS[i];
     // swap only once the new picture is there, so the tunnel never blinks
     const next = new Image();
-    next.onload = () => { if (picked === c) { const swap = big.alt !== c.name; big.src = next.src; big.alt = c.name; if (swap && window.fromText) fromText(big.parentElement, big); } };
+    next.onload = () => { if (picked === c) { big.src = next.src; big.alt = c.name; } };
     picked = c; next.src = src(c);
     $('garage-name').textContent = c.name;
     $('garage-price').textContent = c.price ? num(c.price) + ' cash' : 'Free';
